@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client Profile</title>
+    <script src="../../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../../js/auth.js" defer></script>
+    <script src="../../js/sidebar.js" defer></script>
+    <script src="../../js/topbar.js" defer></script>
+    <script>
+        window.CLIENT_PROFILE_API_BASE_URL = window.CLIENT_PROFILE_API_BASE_URL || null;
+    </script>
+    <script src="../../js/client-profile.js" defer></script>
+    <!-- Dark Mode Favicon -->
+    <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-dark-16x16.png" media="(prefers-color-scheme: dark)" />
+    <!-- Light Mode Favicon -->
+    <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-light-32x32.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-light-16x16.png" media="(prefers-color-scheme: light)" />
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="../../assets/site-light.webmanifest" />
+</head>
+
+<body data-roles="admin" data-user-role="client">
+    <div class="layout">
+        <app-sidebar brand="Curiose"></app-sidebar>
+        <app-topbar brand="Curiose"></app-topbar>
+        <main class="client-profile-main">
+            <p id="client-profile-notice" class="client-profile__notice" role="status" aria-live="polite">
+            <section class="client-profile__page" aria-labelledby="client-profile-title">
+                <a class="client-profile__back" href="clients.html">&larr; <span>Back to clients</span></a>
+                <section class="client-profile__card" aria-labelledby="client-profile-title">
+                    <div class="client-profile__banner" aria-hidden="true">
+                        <div class="client-profile__banner-mountains"></div>
+                    </div>
+                    <!-- <span class="loading-state">Loading client profile...</span> -->
+                    </p>
+                    <div class="client-profile__footer">
+                        <div class="client-profile__identity">
+                            <div class="client-profile__picture" id="client-picture" role="img" aria-label="Client avatar"></div>
+                            <div class="client-profile__info">
+                                <div style="display: flex; gap:20px;">
+                                    <!-- <span class="client-profile__eyebrow" id="client-profile-eyebrow"></span> -->
+                                    <div>
+                                        <h1 id="client-profile-title"></h1>
+                                        <p id="clientEmail"></p>
+                                    </div>
+                                    <div style="align-self: flex-end;">
+                                        <p id="clientPhone"></p>
+                                    </div>
+                                    <div style="align-self: flex-end;">
+                                        <p id="clientStatus"></p>
+                                    </div>
+                                    <!-- <p id="client-profile-subtitle"></p> -->
+                                </div>
+                            </div>
+                            <div class="client-profile__actions">
+                                <button class="profile-action profile-action--secondary" id="edit-profile-button" type="button" hidden></button>
+                            </div>
+                        </div>
+                        <div class="client-profile__quick-action" style="align-self: flex-end;">
+                            <button class="quick-action-button" id="client-quick-action-button" style="margin-bottom: 0.5rem;" type="button" aria-haspopup="menu" aria-expanded="false"> Quick Actions <span aria-hidden="true">&#8964;</span>
+                            </button>
+                            <div class="quick-action-menu" id="quick-action-menu" role="menu" hidden></div>
+                        </div>
+                </section>
+                <section class="client-key-performance-indicators" id="client-kpis" aria-label="Client performance">
+                    <div class="loading-state loading-state--grid">Loading metrics...</div>
+                    <div class="client-total-projects"></div>
+                    <div class="client-active-projects"></div>
+                    <div class="client-completed-projects"></div>
+                    <div class="client-pending-projects"></div>
+                    <div class="client-outstanding-balance"></div>
+                </section>
+                <section class="client-dashboard-grid client-dashboard-grid--top">
+                    <article class="client-panel client-projects">
+                        <header class="client-panel__header" id="projects-header"></header>
+                        <div class="project-table" id="client-projects">
+                            <div class="loading-state">Loading projects...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-activity">
+                        <header class="client-panel__header" id="activity-header"></header>
+                        <div class="activity-list" id="client-activity">
+                            <div class="loading-state">Loading activity...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-chat">
+                        <header class="client-panel__header" id="chat-header"></header>
+                        <div class="chat-messages" id="client-chat">
+                            <div class="loading-state">Loading conversation...</div>
+                        </div>
+                        <form class="chat-input" id="client-chat-form" hidden>
+                            <input type="text" name="message" aria-label="Message" />
+                            <button type="submit" aria-label="Send"></button>
+                        </form>
+                    </article>
+                </section>
+                <section class="client-dashboard-grid client-dashboard-grid--middle">
+                    <article class="client-panel client-pending-approvals">
+                        <header class="client-panel__header" id="approvals-header"></header>
+                        <div class="approval-list" id="client-approvals">
+                            <div class="loading-state">Loading approvals...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-invoices">
+                        <header class="client-panel__header" id="invoices-header"></header>
+                        <div class="invoice-list" id="client-invoices">
+                            <div class="loading-state">Loading invoices...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-shared-files">
+                        <header class="client-panel__header" id="files-header"></header>
+                        <div class="file-list" id="client-files">
+                            <div class="loading-state">Loading files...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-notes">
+                        <header class="client-panel__header" id="notes-header"></header>
+                        <ul class="notes-list" id="client-notes">
+                            <li class="loading-state">Loading notes...</li>
+                        </ul>
+                    </article>
+                </section>
+                <section class="client-dashboard-grid client-dashboard-grid--bottom">
+                    <article class="client-panel client-project-team-members">
+                        <header class="client-panel__header" id="team-header"></header>
+                        <div class="team-list" id="client-team">
+                            <div class="loading-state">Loading team...</div>
+                        </div>
+                    </article>
+                    <article class="client-panel client-informations">
+                        <header class="client-panel__header" id="information-header"></header>
+                        <div class="client-information-grid" id="client-information">
+                            <div class="loading-state">Loading client information...</div>
+                        </div>
+                    </article>
+                </section>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

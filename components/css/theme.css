@@ -1,0 +1,72 @@
+/* CURIOSE theme tokens: automatic light/dark mode */
+:root {
+  color-scheme: light dark;
+
+  /* Brand accents */
+  --curiose-lime: #D9F52A;
+  --curiose-lavender: #B88AEF;
+  --curiose-coral: #FF7466;
+  --curiose-deep-green: #174C43;
+
+  /* Light mode */
+  --page-bg: #F7F7F2;
+  --surface: #FFFFFF;
+  --surface-muted: #ECEDE7;
+  --text-primary: #202326;
+  --text-secondary: #626A65;
+  --border-color: #D9DDD5;
+  --button-text: #202326;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #202326;
+    --surface: #292D30;
+    --surface-muted: #343A3D;
+    --text-primary: #FFF3E3;
+    --text-secondary: #B9BDB8;
+    --border-color: #454C4D;
+    --button-text: #202326;
+  }
+}
+
+/* Apply tokens */
+html, body {
+  background: var(--page-bg);
+  color: var(--text-primary);
+}
+
+.card, .panel, .modal {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.button-primary {
+  background: var(--curiose-lime);
+  color: var(--button-text);
+}
+
+
+/* Optional manual override: add data-theme="light" or data-theme="dark" to <html> */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #F7F7F2;
+  --surface: #FFFFFF;
+  --surface-muted: #ECEDE7;
+  --text-primary: #202326;
+  --text-secondary: #626A65;
+  --border-color: #D9DDD5;
+  --button-text: #202326;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #202326;
+  --surface: #292D30;
+  --surface-muted: #343A3D;
+  --text-primary: #FFF3E3;
+  --text-secondary: #B9BDB8;
+  --border-color: #454C4D;
+  --button-text: #202326;
+}

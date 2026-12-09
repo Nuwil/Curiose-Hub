@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile | Curiose</title>
+    <script src="../../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../../js/auth.js" defer></script>
+    <script src="../../js/sidebar.js" defer></script>
+    <script src="../../js/topbar.js" defer></script>
+    <script src="../../js/user-profile.js" defer></script>
+    <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+    <link rel="manifest" href="../../assets/site-light.webmanifest" />
+  </head>
+  <body data-roles="admin">
+    <div class="layout">
+      <app-sidebar brand="Curiose"></app-sidebar>
+      <app-topbar brand="Curiose"></app-topbar>
+      <main class="client-profile-main user-profile-main">
+        <section class="client-profile__page user-profile" aria-labelledby="user-profile-name">
+          <a class="client-profile__back" href="user-management.html">&larr; <span>Back to users</span></a>
+          <p class="client-profile__notice user-profile__notice" data-notice role="status" aria-live="polite"></p>
+
+          <section class="client-profile__card user-profile__card" aria-label="User profile">
+            <div class="client-profile__banner" aria-hidden="true">
+              <div class="client-profile__banner-mountains"></div>
+            </div>
+            <div class="client-profile__footer user-profile__footer">
+              <div class="client-profile__identity">
+                <div class="client-profile__picture" data-initials role="img" aria-label="User avatar"></div>
+                <div class="client-profile__info user-profile__info">
+                  <div class="user-profile__identity-copy">
+                    <span class="client-profile__eyebrow">USER PROFILE</span>
+                    <h1 id="user-profile-name" data-name></h1>
+                    <p data-email></p>
+                  </div>
+                  <div class="client-profile__metadata user-profile__badges">
+                    <span class="user-profile__role" data-role></span>
+                    <span class="user-profile__status" data-status></span>
+                  </div>
+                </div>
+              </div>
+              <div class="client-profile__actions user-profile__actions">
+                <a class="profile-action profile-action--secondary user-profile__edit" data-edit-link href="user-management.html">Edit user</a>
+              </div>
+            </div>
+            <div class="client-profile__summary user-profile__summary">
+              <div class="client-profile__person">
+                <div class="client-profile__summary-avatar" data-summary-initials aria-hidden="true"></div>
+                <div>
+                  <strong data-summary-name></strong>
+                  <span class="client-profile__contact" data-summary-email></span>
+                </div>
+              </div>
+              <div class="client-profile__contact user-profile__joined">
+                <span>Member since</span>
+                <strong data-summary-joined></strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="client-key-performance-indicators user-profile__metrics" aria-label="Account overview">
+            <article class="client-kpi__card">
+              <span class="kpi-icon" aria-hidden="true">&#9673;</span>
+              <div><strong data-metric-role></strong><p>Account role</p></div>
+            </article>
+            <article class="client-kpi__card">
+              <span class="kpi-icon kpi-icon--check" aria-hidden="true">&#10003;</span>
+              <div><strong data-metric-status></strong><p>Account status</p></div>
+            </article>
+            <article class="client-kpi__card">
+              <span class="kpi-icon" aria-hidden="true">&#9679;</span>
+              <div><strong data-metric-joined></strong><p>Member since</p></div>
+            </article>
+          </section>
+
+          <section class="client-panel user-profile__details" aria-labelledby="user-profile-details-title">
+            <header class="client-panel__header">
+              <div class="panel-title">
+                <span class="panel-title-icon" aria-hidden="true">&#9670;</span>
+                <div>
+                  <h2 id="user-profile-details-title">Account information</h2>
+                  <p>Contact details and account access</p>
+                </div>
+              </div>
+              <a data-edit-link href="user-management.html">Edit profile</a>
+            </header>
+            <div class="client-information-grid user-profile__information">
+              <div class="client-information-row">
+                <strong>Email address</strong>
+                <p data-detail="email"></p>
+              </div>
+              <div class="client-information-row" data-phone-detail hidden>
+                <strong>Phone number</strong>
+                <p data-detail="phone"></p>
+              </div>
+              <div class="client-information-row">
+                <strong>Role</strong>
+                <p data-detail="role"></p>
+              </div>
+              <div class="client-information-row">
+                <strong>Account status</strong>
+                <p data-detail="status"></p>
+              </div>
+              <div class="client-information-row">
+                <strong>Joined</strong>
+                <p data-detail="createdAt"></p>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

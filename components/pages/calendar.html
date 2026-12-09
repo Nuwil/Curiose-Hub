@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendar | Curiose</title>
+    <script src="../../js/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../../js/auth.js" defer></script>
+    <script src="../../js/sidebar.js" defer></script>
+    <script src="../../js/topbar.js" defer></script>
+    <script src="../../js/calendar.js" defer></script>
+    <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+    <link rel="manifest" href="../../assets/site-light.webmanifest" />
+
+  </head>
+  <body>
+    <div class="layout">
+      <app-sidebar brand="Curiose"></app-sidebar>
+      <app-topbar brand="Curiose"></app-topbar>
+      <main class="calendar-main">
+        <section class="calendar-app" aria-label="Calendar">
+          <header class="calendar-toolbar">
+            <div class="calendar-toolbar__heading">
+              <span class="calendar-eyebrow">YOUR WORKSPACE</span>
+              <h1>Calendar</h1>
+            </div>
+            <div class="calendar-toolbar__controls">
+              <button class="calendar-today" type="button" data-today>Today</button>
+              <div class="calendar-navigation" aria-label="Change month">
+                <button class="calendar-icon-button" type="button" data-previous aria-label="Previous month">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="calendar-icon-button" type="button" data-next aria-label="Next month">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+              <h2 class="calendar-month-label" data-month-label aria-live="polite"></h2>
+              <button class="calendar-create" type="button" data-create>
+                <span aria-hidden="true">+</span> Create
+              </button>
+            </div>
+          </header>
+
+          <div class="calendar-workspace">
+            <aside class="calendar-rail" aria-label="Calendar tools">
+              <button class="calendar-rail-create" type="button" data-create>
+                <span aria-hidden="true">+</span> Create event
+              </button>
+              <section class="mini-calendar" aria-label="Mini calendar">
+                <div class="mini-calendar__heading">
+                  <h2 data-mini-label></h2>
+                  <div>
+                    <button class="calendar-icon-button calendar-icon-button--small" type="button" data-previous aria-label="Previous month">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <button class="calendar-icon-button calendar-icon-button--small" type="button" data-next aria-label="Next month">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="mini-calendar__grid" data-mini-grid></div>
+              </section>
+
+              <!-- <div class="calendar-rail-note">
+                <span class="calendar-rail-note__sparkle" aria-hidden="true">✦</span>
+                <p><strong>A little more in sync.</strong><br />Your week, thoughtfully planned.</p>
+              </div> -->
+            </aside>
+
+            <div class="calendar-board">
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+                <span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div class="calendar-month-grid" data-month-grid role="grid" aria-label="Month view"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="event-dialog" data-event-dialog aria-labelledby="event-dialog-title">
+      <form class="event-form" data-event-form>
+        <div class="event-form__header">
+          <h2 id="event-dialog-title" ROLE="ADMIN">Create an event</h2>
+          <button class="calendar-icon-button" type="button" data-close-dialog aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <label class="event-form__field">
+          <span>Event name</span>
+          <input name="title" type="text" placeholder="Give your event a name" maxlength="80" required />
+        </label>
+        <div class="event-form__row">
+          <label class="event-form__field">
+            <span>Date</span>
+            <input name="date" type="date" required />
+          </label>
+          <label class="event-form__field">
+            <span>Time</span>
+            <input name="time" type="time" value="10:00" required />
+          </label>
+        </div>
+        <div class="event-form__actions">
+          <button class="calendar-today" type="button" data-close-dialog>Cancel</button>
+          <button class="calendar-create" type="submit">Save event</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clients</title>
+  <script src="../../js/theme.js"></script>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../../js/auth.js" defer></script>
+  <script src="../../js/sidebar.js" defer></script>
+  <script src="../../js/topbar.js" defer></script>
+  <script src="../../js/user-management.js" defer></script>
+  <!-- Dark Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-dark-16x16.png" media="(prefers-color-scheme: dark)" />
+  <!-- Light Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-light-32x32.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-light-16x16.png" media="(prefers-color-scheme: light)" />
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="../../assets/site-light.webmanifest" />
+</head>
+
+<body data-roles="admin" data-user-role="client">
+  <div class="layout">
+    <app-sidebar brand="Curiose"></app-sidebar>
+    <app-topbar brand="Curiose"></app-topbar>
+    <main class="user-management clients-management users-management">
+      <div class="user-management__container">
+        <section class="user-management__page" aria-labelledby="user-management-title">
+        <header class="user-management__header">
+          <div>
+            <span class="settings-header__eyebrow">CLIENT MANAGEMENT</span>
+            <h1 id="user-management-title">Clients</h1>
+            <p>Manage client accounts and view their workspace details.</p>
+          </div>
+          <button class="user-management__button" id="user-add" type="button">＋ Add client</button>
+        </header>
+        <section class="clients-overview" aria-label="Client account summary">
+          <article class="clients-overview__card">
+            <span class="clients-overview__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+              </svg>
+            </span>
+            <div><span>Total clients</span><strong id="clients-total">0</strong></div>
+          </article>
+          <article class="clients-overview__card">
+            <span class="clients-overview__icon clients-overview__icon--active" aria-hidden="true">&#10003;</span>
+            <div><span>Active</span><strong id="clients-active">0</strong></div>
+          </article>
+          <article class="clients-overview__card">
+            <span class="clients-overview__icon clients-overview__icon--inactive" aria-hidden="true">&#9711;</span>
+            <div><span>Inactive</span><strong id="clients-inactive">0</strong></div>
+          </article>
+        </section>
+        <dialog class="user-management__dialog" id="user-dialog" aria-labelledby="user-form-title">
+          <div class="user-management__dialog-header">
+            <h2 id="user-form-title">Add a client</h2>
+            <button class="user-management__dialog-close" id="user-dialog-close" type="button" aria-label="Close dialog">&times;</button>
+          </div>
+          <form id="user-form" class="user-form">
+            <label>
+              <span>Full name</span>
+              <input id="user-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+            </label>
+            <label>
+              <span>Email address</span>
+              <input id="user-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+            </label>
+            <label>
+              <span>Phone number</span>
+              <input id="user-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" />
+            </label>
+            <label>
+              <span>Role</span>
+              <select id="user-role" name="role" required>
+                <option value="client">Client</option>
+              </select>
+            </label>
+            <label>
+              <span>Status</span>
+              <select id="user-status" name="status" required>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </label>
+            <div class="user-form__actions">
+              <button class="user-management__button" id="user-submit" type="submit">Add user</button>
+              <button class="user-management__button user-management__button--secondary" id="user-cancel" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </dialog>
+        <section class="user-management__card" aria-labelledby="user-list-title">
+          <div class="user-management__list-heading">
+            <div>
+              <h2 id="user-list-title">Client accounts</h2>
+              <p>Search, filter, and manage your client list.</p>
+            </div>
+            <span id="user-count" class="user-management__count">0 clients</span>
+          </div>
+          <div class="user-management__config">
+            <label class="user-management__search" for="user-search">
+              <span>Search users</span>
+              <input id="user-search" type="search" autocomplete="off" placeholder="Search by name, email, role, or status" />
+            </label>
+            <div class="user-management__header-actions">
+              <div class="client-status-action">
+                <button class="status-action-button" id="client-status-action-button" type="button" aria-haspopup="menu" aria-expanded="false">
+                  <span id="client-status-filter-label">All statuses</span><span aria-hidden="true">&#8964;</span>
+                </button>
+                <div class="status-action-menu" id="status-action-menu" role="menu" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="user-table-wrap">
+            <table class="user-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="user-list"></tbody>
+            </table>
+          </div>
+        </section>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>

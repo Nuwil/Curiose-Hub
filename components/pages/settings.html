@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings</title>
+  <script src="../../js/theme.js"></script>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../../js/auth.js" defer></script>
+  <script src="../../js/sidebar.js" defer></script>
+  <script src="../../js/topbar.js" defer></script>
+  <script src="../../js/settings.js" defer></script>
+  <script src="../../js/welcome-user.js" defer></script>
+  <script src="../../js/settings-tab.js" defer></script>
+  <!-- Dark Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-dark-16x16.png" media="(prefers-color-scheme: dark)" />
+  <!-- Light Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-light-32x32.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-light-16x16.png" media="(prefers-color-scheme: light)" />
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="../../assets/site-light.webmanifest" />
+</head>
+
+<body>
+  <div class="layout">
+    <app-sidebar brand="Curiose"></app-sidebar>
+    <app-topbar brand="Curiose"></app-topbar>
+    
+    <main class="settings" style="padding: 24px 28px 32px">
+      <div class="settings-sticky">
+        <header class="settings-header">
+          <div class="settings-header__copy">
+            <span class="settings-header__eyebrow">ACCOUNT PREFERENCES</span>
+            <h1>Settings</h1>
+            <p id="greetUser" class="settings-header__greeting"></p>
+          </div>
+          <button class="save-button" type="button" id="save-button">Save Changes</button>
+        </header>
+        <nav class="tabs" role="tablist" aria-label="Settings sections">
+          <button class="tab" id="tab-account" role="tab" aria-selected="true" aria-controls="panel-account">♙ Account Settings</button>
+          <button class="tab" id="tab-appearance" role="tab" aria-selected="false" aria-controls="panel-appearance" tabindex="-1">◉ Appearance</button>
+        </nav>
+      </div>
+
+      <section class="panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">
+        <section class="section">
+          <h2>Profile Information</h2>
+          <p class="description">Manage your personal details and keep your contact info up to date.</p>
+          <div class="profile-row"><span>Profile Picture</span>
+            <div class="profile-actions"><span class="avatar" aria-label="Profile picture" id="getInitials"></span><button class="text-button" type="button">Delete</button><button class="text-button update" type="button">Update</button></div>
+          </div>
+          <label class="field-row"><span>Name</span><input id="settings-name" value="" /></label>
+          <label class="field-row"><span>Email</span><input id="settings-email" type="email" value="" /></label>
+          <label class="field-row"><span>Phone Number</span><input id="settings-phone" type="tel" value="" /></label>
+        </section>
+        <section class="section">
+          <h2>Security</h2>
+          <p class="description">Keep your account secure with extra authentication and alerts.</p>
+          <label class="toggle-row"><span>Two-Factor Authentication</span><span class="toggle-control"><input id="settings-two-factor" type="checkbox" checked /><span class="sr-only">Enable two-factor authentication</span></span></label>
+          <p class="hint">Add an extra layer of protection to your account.</p>
+          <label class="toggle-row"><span>Login Alert Notifications</span><span class="toggle-control"><input id="settings-login-alerts" type="checkbox" checked /><span class="sr-only">Enable login alerts</span></span></label>
+          <p class="hint">Get notified when your account is accessed from a new device.</p>
+        </section>
+        <section class="section">
+          <h2>Security</h2>
+          <p class="description">Password Management</p>
+          <label class="field-row"><span>Old Password</span><span class="password-field"><input id="settings-old-password" type="password" /><button class="text-button" type="button" id="toggle-old-password">Show</button></span></label>
+          <label class="field-row"><span>New Password</span><input id="settings-new-password" type="password" placeholder="Enter a new password" /></label>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" hidden>
+        <section class="section" style="position: sticky;height: 100vh;">
+          <h2>Appearance</h2>
+          <p class="description">Choose the theme and display preferences for your workspace.</p>
+          <fieldset class="theme-options">
+            <legend>Theme</legend>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="light" />
+              <span class="theme-preview theme-preview--light" aria-hidden="true">
+                <span class="theme-preview__sidebar"></span>
+                <span class="theme-preview__content"><i></i><i></i><i></i></span>
+              </span>
+              <span class="theme-option__copy">
+                <strong>Light</strong>
+                <small>Always use the light appearance</small>
+              </span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="dark" />
+              <span class="theme-preview theme-preview--dark" aria-hidden="true">
+                <span class="theme-preview__sidebar"></span>
+                <span class="theme-preview__content"><i></i><i></i><i></i></span>
+              </span>
+              <span class="theme-option__copy">
+                <strong>Dark</strong>
+                <small>Always use the dark appearance</small>
+              </span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="system" />
+              <span class="theme-preview theme-preview--system" aria-hidden="true">
+                <span class="theme-preview__sidebar"></span>
+                <span class="theme-preview__content"><i></i><i></i><i></i></span>
+              </span>
+              <span class="theme-option__copy">
+                <strong>System</strong>
+                <small>Match your device appearance</small>
+              </span>
+            </label>
+          </fieldset>
+        </section>
+      </section>
+      <p class="notice" id="notice" aria-live="polite"></p>
+    </main>
+  </div>
+</body>
+
+</html>

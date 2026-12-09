@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Announcements | Curiose</title>
+  <script src="../../js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../../js/auth.js" defer></script>
+  <script src="../../js/sidebar.js" defer></script>
+  <script src="../../js/topbar.js" defer></script>
+  <script src="../../js/announcements.js" defer></script>
+  <!-- Dark Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-dark-16x16.png" media="(prefers-color-scheme: dark)" />
+  <!-- Light Mode Favicon -->
+  <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-light-32x32.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-light-16x16.png" media="(prefers-color-scheme: light)" />
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="../../assets/site-light.webmanifest" />
+</head>
+
+<body>
+  <div class="layout">
+    <app-sidebar brand="Curiose"></app-sidebar>
+    <app-topbar brand="Curiose"></app-topbar>
+    <main class="announcements-main">
+      <section class="announcements">
+        <header class="announcements-toolbar">
+          <div>
+            <span class="announcements-eyebrow">WORKSPACE</span>
+            <h1>Announcements</h1>
+          </div>
+          <button class="announcement-create" type="button" data-open-dialog>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg> New announcement </button>
+        </header>
+        <div class="announcements-hero">
+          <div class="announcements-hero__glow" aria-hidden="true"></div>
+          <div class="announcements-hero__content">
+            <span class="announcements-hero__label">Latest update</span>
+            <h2>Keep everyone moving forward.</h2>
+            <p>Share the news, plans, and important moments that keep your team in sync.</p>
+          </div>
+        </div>
+        <div class="announcement-controls">
+          <nav class="announcement-tabs" aria-label="Announcement categories" data-tabs>
+            <button class="is-active" type="button" data-filter="all">All</button>
+            <button type="button" data-filter="update">Updates</button>
+            <button type="button" data-filter="event">Events</button>
+            <button type="button" data-filter="important">Important</button>
+          </nav>
+          <label class="announcement-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <span class="sr-only">Search announcements</span>
+            <input type="search" placeholder="Search" data-search />
+          </label>
+        </div>
+        <p class="announcement-notice" data-notice role="status" aria-live="polite">Loading announcements...</p>
+        <div class="announcement-list" data-announcement-list aria-live="polite"></div>
+        <p class="announcement-empty" data-empty hidden></p>
+        <button class="announcement-retry" type="button" data-retry hidden>Try again</button>
+      </section> 
+    </main>
+  </div>
+  <!-- MY MODAL AF -->
+  <dialog class="announcement-dialog" data-dialog>
+    <form class="announcement-form" data-announcement-form>
+      <div class="announcement-form__header">
+        <h2>Create announcement</h2>
+        <button type="button" class="announcement-dialog__close" data-close-dialog aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <label>
+        <span>Title</span>
+        <input name="title" type="text" placeholder="Announcement title" required maxlength="80" />
+      </label>
+      <label>
+        <span>Category</span>
+        <select name="category">
+          <option value="update">Update</option>
+          <option value="event">Event</option>
+          <option value="important">Important</option>
+        </select>
+      </label>
+      <label>
+        <span>Message</span>
+        <textarea name="message" placeholder="Write your announcement..." required maxlength="300"></textarea>
+      </label>
+      <p class="announcement-form__notice" data-form-notice role="status" aria-live="polite"></p>
+      <div class="announcement-form__actions">
+        <button type="button" class="announcement-cancel" data-close-dialog>Cancel</button>
+        <button type="submit" class="announcement-create">Publish announcement</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+
+</html>

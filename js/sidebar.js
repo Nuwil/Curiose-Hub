@@ -1,0 +1,148 @@
+const NAV_GROUPS = [
+  {
+    label: "Projects",
+    links: [
+      {
+        href: "dashboard.html",
+        label: "Dashboard",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+        roles: [ROLES.ADMIN, ROLES.CLIENT],
+      },
+      {
+        href: "project-plan.html",
+        label: "Project Plan",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 9.5 3l5 2.5L20 3v15.5L14.5 21l-5-2.5L4 21z"/><path d="M9.5 3v15.5M14.5 5.5V21"/></svg>',
+        roles: [ROLES.ADMIN, ROLES.CLIENT],
+      },
+      {
+        href: "projects.html",
+        label: "Projects",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5h17M5 20.5V6.5l7-3v17M12 9.5h7v11"/><path d="M8 8.5h.01M8 12h.01M8 15.5h.01M15.5 12.5h.01M15.5 16h.01"/></svg>',
+        roles: [ROLES.ADMIN],
+      },
+      {
+        href: "calendar.html",
+        label: "Calendar",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>',
+        roles: [ROLES.ADMIN, ROLES.CLIENT],
+      },
+    ],
+  },
+  {
+    label: "Administration",
+    links: [
+      {
+        href: "announcements.html",
+        label: "Announcements",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10v4h3l11 5V5L6 10z"/><path d="m6 14 2 6h4l-2.2-5.3M17 9a4 4 0 0 1 0 6"/></svg>',
+        roles: [ROLES.ADMIN],
+      },
+      {
+        href: "user-management.html",
+        label: "User Management",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg>',
+        roles: [ROLES.ADMIN],
+      },
+      {
+        href: "clients.html",
+        label: "Clients",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5h17M5 20.5V6.5l7-3v17M12 9.5h7v11"/><path d="M8 8.5h.01M8 12h.01M8 15.5h.01M15.5 12.5h.01M15.5 16h.01"/></svg>',
+        roles: [ROLES.ADMIN],
+      },
+      {
+        href: "ticket.html",
+        label: "Tickets",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 7.5h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14 7.5v2m0 2v2m0 2v2"/></svg>',
+        roles: [ROLES.ADMIN],
+      },
+    ],
+  },
+  {
+    label: "Account",
+    links: [
+      {
+        href: "settings.html",
+        label: "Settings",
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+        roles: [ROLES.ADMIN, ROLES.CLIENT],
+      },
+    ],
+  },
+];
+
+const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
+
+class AppSidebar extends HTMLElement {
+  connectedCallback() {
+    const user = Auth.user();
+    if (!user) return;
+
+    const currentPath = location.pathname.split("/").pop() || "dashboard.html";
+    const brand = escapeHtml(this.getAttribute("brand") ?? "My App");
+    const userName = escapeHtml(user.name ?? "User");
+    const userEmail = escapeHtml(user.email ?? "");
+    const userInitial = escapeHtml(
+      (user.name ?? "U").trim().charAt(0).toUpperCase() || "U",
+    );
+
+    this.innerHTML = `
+            <nav class="sidebar" aria-label="Main navigation">
+                <a class="sidebar__brand" href="dashboard.html">
+                    <img src="../../assets/android-chrome-dark-512x512.png" alt="brand logo">
+                    <span>${brand}</span>
+                </a>
+                <div class="sidebar__groups">
+                    ${NAV_GROUPS.map(({ label, links }) => {
+                      const visibleLinks = links.filter((link) =>
+                        Auth.can(link.roles),
+                      );
+                      if (!visibleLinks.length) return "";
+
+                      return `
+                            <section class="sidebar__group" aria-label="${label}">
+                                <h2 class="sidebar__section-label">${label}</h2>
+                                <ul class="sidebar__menu">
+                                    ${visibleLinks
+                                      .map(
+                                        ({ href, label: linkLabel, icon }) => {
+                                          const isCurrentPage =
+                                            href === currentPath;
+
+                                          return `
+                                            <li>
+                                                <a href="${href}"
+                                                   class="sidebar__link ${isCurrentPage ? "is-active" : ""}"
+                                                   ${isCurrentPage ? 'aria-current="page"' : ""}>
+                                                    ${icon}
+                                                    <span>${linkLabel}</span>
+                                                </a>
+                                            </li>
+                                        `;
+                                        },
+                                      )
+                                      .join("")}
+                                </ul>
+                            </section>
+                        `;
+                    }).join("")}
+                </div>
+                <div class="sidebar__footer">
+              
+                </div>
+            </nav>
+        `;
+  }
+}
+
+customElements.define("app-sidebar", AppSidebar);

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFF9F0" />
+  <title>Sign In | CURIOSE HUB</title>
+  <!-- CURIOSE FAVICON -->
+  <link rel="icon" href="../../../assets/favicon-light.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-light-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../assets/favicon-light-16x16.png" />
+  <link rel="apple-touch-icon" href="../../../assets/apple-touch-icon-light.png" />
+  <link rel="manifest" href="../../../assets/site-light.webmanifest" />
+  <!-- GOOGLE FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- HUB STYLESHEET -->
+  <link rel="stylesheet" href="hub.css" />
+  <!-- HUB JAVASCRIPT -->
+  <script src="../../../js/auth.js" defer></script>
+  <script src="hub.js" defer></script>
+  <script src="support-chat.js" defer></script>
+</head>
+
+<body data-public>
+  <main class="hub-page">
+    <!-- HEADER -->
+    <header class="hub-header">
+      <a href="#" class="wordmark">
+        <img src="../../../assets/android-chrome-light-192x192.png" alt="CURIOSE logo" class="brand-logo" />
+        <span class="wordmark-text"> CURIOSE<span class="wordmark-dot">.</span>
+        </span>
+      </a>
+      <span class="header-note"> A SPACE TO CREATE, CONNECT & GROW </span>
+    </header>
+    <!-- MAIN SIGN-IN LAYOUT -->
+    <section class="signin-layout">
+      <!-- LEFT WELCOME PANEL -->
+      <div class="welcome-panel">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span> YOUR PROJECT, IN ONE PLACE
+        </div>
+        <h1> Welcome to<br />
+          <span>CURIOSE HUB.</span>
+        </h1>
+        <p class="welcome-copy"> Your dedicated space to follow project progress, review creative work, share feedback, and stay connected with our team. </p>
+        <!-- THREE-MASCOT HERO IMAGE -->
+        <div class="welcome-art mascot-scene">
+          <img src="../../../assets/mascot-hero.png" alt="The three CURIOSE mascots creating together" class="hub-mascot-group" />
+        </div>
+        <!-- WELCOME FOOTER -->
+        <div class="welcome-footer">
+          <span> CURIOUS MINDS. CREATIVE POSSIBILITIES. </span>
+          <span> EST. 2026 </span>
+        </div>
+      </div>
+      <!-- RIGHT SIGN-IN PANEL -->
+      <div class="signin-panel">
+        <div class="signin-card">
+          <!-- CURIOSE LOGO -->
+          <div class="card-mark">
+            <img src="../../../assets/android-chrome-light-192x192.png" alt="CURIOSE logo" class="brand-logo" />
+          </div>
+          <p class="card-kicker">YOUR WORKSPACE AWAITS</p>
+          <h2>Sign in to your hub</h2>
+          <p class="card-description"> Enter the email and password provided by CURIOSE. </p>
+          <!-- SIGN-IN FORM -->
+          <form id="signin-form">
+            <!-- EMAIL -->
+            <label for="email"> Email </label>
+            <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="username" required />
+            <!-- PASSWORD LABEL -->
+            <div class="password-label-row">
+              <label for="password"> Password </label>
+              <button class="text-button" type="button" id="forgot-button"> Forgot password? </button>
+            </div>
+            <!-- PASSWORD INPUT -->
+            <div class="password-field">
+              <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+              <button class="show-password" type="button" id="toggle-password" aria-label="Show password"> SHOW </button>
+            </div>
+            <!-- REMEMBER ME -->
+            <label class="remember-row" for="remember">
+              <input id="remember" name="remember" type="checkbox" />
+              <span>Remember me</span>
+            </label>
+            <!-- SIGN-IN BUTTON -->
+            <button class="signin-button" type="submit">
+              <span>Sign in</span>
+              <span class="button-arrow"> ↗ </span>
+            </button>
+            <!-- FORM FEEDBACK -->
+            <p class="prototype-message" id="form-message" role="status" aria-live="polite"></p>
+          </form>
+          <!-- PRIVATE ACCESS NOTICE -->
+          <div class="secure-note">
+            <span class="secure-icon">◇</span>
+            <span> Private access for invited clients and CURIOSE team members. </span>
+          </div>
+        </div>
+        <!-- SUPPORT LINK -->
+        <div class="help-line"> Need help accessing your account? <button type="button" class="support-text-link" id="support-open-link"> Chat with our team </button>
+        </div>
+      </div>
+    </section>
+    <!-- BOTTOM FOOTER -->
+    <footer class="hub-bottom">
+      <span> © 2026 CURIOSE CREATIVE STUDIO </span>
+      <a href="#"> BACK TO WEBSITE ↗ </a>
+    </footer>
+  </main>
+  <!-- =====================================
+     FLOATING LAVENDER MASCOT CHAT BUTTON
+====================================== -->
+  <button class="support-chat-launcher" id="support-chat-launcher" type="button" aria-label="Open CURIOSE support chat" aria-controls="support-chat-window" aria-expanded="false">
+    <img src="../../../assets/mascot-lavender.png" alt="" />
+  </button>
+  <!-- =====================================
+     SUPPORT CHAT WINDOW
+    ====================================== -->
+  <section class="support-chat-window" id="support-chat-window" aria-label="CURIOSE support chat" aria-hidden="true" hidden>
+    <!-- CHAT HEADER -->
+    <header class="support-chat-header">
+      <div class="support-chat-brand">
+        <div class="support-chat-status"></div>
+        <div>
+          <strong>CURIOSE Support</strong>
+          <span>How can we help you?</span>
+        </div>
+      </div>
+      <button type="button" class="support-chat-close" id="support-chat-close" aria-label="Close support chat"> × </button>
+    </header>
+    <!-- CHAT MESSAGES -->
+    <div class="support-chat-messages" id="support-chat-messages" aria-live="polite">
+      <div class="support-chat-welcome">
+        <span class="support-chat-time">CURIOSE SUPPORT</span>
+        <div class="support-message support-message-agent"> Hello! Welcome to CURIOSE. <br /><br /> Have a question about your project or need assistance? Send us a message and our team will be happy to help. </div>
+      </div>
+    </div>
+    <!-- CHAT INPUT -->
+    <form id="support-chat-form" class="support-chat-form">
+      <input type="text" id="support-chat-input" placeholder="Write a message..." autocomplete="off" aria-label="Your message" required />
+      <button type="submit" aria-label="Send message">↗</button>
+    </form>
+    <div class="support-chat-footer">POWERED BY CURIOSE</div>
+  </section>
+</body>
+
+</html>

@@ -1,0 +1,135 @@
+Primary button style
+Specifications
+- Background: Brand emerald green.
+- Text: Deep forest green or dark charcoal.
+- Font: DM Sans, SemiBold (600).
+- Border radius: 12px.
+- Padding: 14px 24px.
+- No permanent border.
+- Use for the most important action on a page.
+
+Examples:
+- Let's Work Together
+- Start a Project
+- Get Started
+- Book a Consultation
+- Submit Inquiry
+
+Secondary button style
+Specifications
+- Background: Transparent.
+- Border: 1px solid brand emerald.
+- Text: Deep forest green.
+- Font: DM Sans, SemiBold (600).
+- Border radius: 12px.
+- Padding: 14px 24px.
+Examples:
+- Learn More
+- View Portfolio
+- Meet the Team
+- Explore Services
+- Back to Home
+
+
+Card borders and corner radius
+Specifications
+Element	Standard
+Border	1px solid
+Light border	#DFE5DD
+Dark border	#527464
+Corner radius	16px
+Large feature cards	24px
+Card background	White / warm off-white
+Card shadow	Very subtle
+Internal padding	24px
+
+Hover and active states
+Element	Hover state	Active state
+Primary button	Slightly darker green, moves up 2px	Returns to original position
+Secondary button	Light emerald background	Darker outline
+Cards	Slightly elevated	Returns to normal
+Navigation links	Emerald text	Emerald underline
+Icons	Slight color change	Slight scale reduction
+
+Recommended transitions:
+- Duration: 200–250ms.
+- Easing: ease-out.
+- Button hover movement: translateY(-2px).
+- Card hover movement: translateY(-4px).
+- Avoid excessive scaling or bouncing.
+
+
+Animation style
+Element	Animation
+Mascots	Gentle floating, blinking, peeking
+Hero section	Soft entrance and staggered reveals
+Buttons	Subtle lift on hover
+Cards	Gentle upward movement
+Page transitions	Smooth fade and slight slide
+Decorative elements	Slow floating or drifting
+Loading states	Mascot-inspired loading animation
+
+Animation rules:
+- Keep most transitions between 200–500ms.
+- Floating animations can run continuously but slowly.
+- Avoid unnecessary bouncing, flashing, and spinning.
+- Respect reduced-motion accessibility settings.
+- Animations should never interfere with navigation or readability.
+
+Icon style
+Specifications
+- Style: Rounded outline icons.
+- Stroke: 1.75–2px.
+- Default color: Deep forest green.
+- Accent color: Emerald green.
+- Standard size: 20–24px.
+- Large feature icons: 32–48px.
+- Consistent icon family throughout the website.
+Use Lucide-style icons for functional navigation and interface elements. Reserve your custom mascots and illustrated icons for decorative and personality-driven sections.
+
+Consolidated design specifications
+Primary button
+Emerald fill, dark text, 12px radius
+
+
+Secondary button
+Transparent, emerald outline, 12px radius
+
+
+Card border
+1px solid #DFE5DD
+
+
+
+Card radius
+16px standard / 24px feature
+
+
+Hover transitions
+200–250ms ease-out
+
+
+Button hover
+
+Translate Y(-2px)
+
+
+
+Card hover
+Translate Y(-4px)
+
+
+Animation
+Soft, playful, smooth, purposeful
+
+
+Icon style
+Rounded outline, 1.75–2px stroke
+
+
+Icon size
+20–24px standard
+
+
+Typography
+Lexend headings / DM Sans body and UI
