@@ -24,7 +24,7 @@
       <app-sidebar brand="Curiose"></app-sidebar>
       <app-topbar brand="Curiose"></app-topbar>
       <main class="calendar-main">
-        <section class="calendar-app" aria-label="Calendar">
+        <section class="calendar-app" aria-label="Calendar" data-api-base="http://127.0.0.1:8787">
           <header class="calendar-toolbar">
             <div class="calendar-toolbar__heading">
               <span class="calendar-eyebrow">YOUR WORKSPACE</span>
@@ -65,6 +65,17 @@
                   </div>
                 </div>
                 <div class="mini-calendar__grid" data-mini-grid></div>
+              </section>
+
+              <section class="calendar-sync" aria-label="Zoho Calendar connection">
+                <h2>Zoho Calendar</h2>
+                <p data-zoho-status role="status" aria-live="polite">Checking connection...</p>
+                <label class="event-form__field" data-calendar-select-wrap hidden>
+                  <span>Calendar</span>
+                  <select data-zoho-calendar></select>
+                </label>
+                <button class="calendar-today" type="button" data-zoho-connect>Connect Zoho</button>
+                <button class="calendar-today" type="button" data-zoho-disconnect hidden>Disconnect</button>
               </section>
 
               <!-- <div class="calendar-rail-note">

@@ -1368,6 +1368,44 @@ app-topbar {
     font-size: .8rem;
 }
 
+.zoho-connection {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    min-width: 0;
+}
+
+.zoho-connection__status {
+    max-width: min(36rem, 60vw);
+    color: var(--muted);
+    font-size: .7rem;
+    overflow-wrap: anywhere;
+}
+
+.zoho-connection__status[data-state="connected"] {
+    color: var(--accent);
+}
+
+.zoho-connection__status[data-state="error"] {
+    color: var(--danger);
+}
+
+.zoho-connection__button {
+    padding: .3rem .6rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--accent);
+    font: inherit;
+    font-size: .68rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.zoho-connection__button[hidden] {
+    display: none;
+}
+
 .app-topbar__actions,
 .app-topbar__profile {
     display: flex;
@@ -3939,6 +3977,52 @@ justify-self: end;
   padding: 1.5rem 1.2rem;
   border-right: 1px solid var(--calendar-border);
   background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+}
+
+.calendar-sync {
+  display: grid;
+  gap: .65rem;
+  padding: .9rem;
+  border: 1px solid var(--calendar-border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.calendar-sync h2,
+.calendar-sync p {
+  margin: 0;
+}
+
+.calendar-sync h2 {
+  font-family: var(--heading);
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.calendar-sync p {
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.calendar-sync select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: .72rem;
+}
+
+.calendar-sync > button {
+  justify-content: center;
+  min-height: 38px;
+  padding: .55rem;
 }
 
 .calendar-rail-create {

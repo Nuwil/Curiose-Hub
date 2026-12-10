@@ -76,6 +76,7 @@ const Auth = {
 
   logout() {
     sessionStorage.removeItem(this.KEY);
+    sessionStorage.removeItem("curiose.zoho.session");
     location.replace("/components/pages/hub/login.html");
   },
 

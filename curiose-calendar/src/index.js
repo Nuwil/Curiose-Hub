@@ -4,7 +4,8 @@ const ZOHO_CALENDAR = "https://calendar.zoho.com/api/v1";
 
 const SCOPES = [
   "ZohoCalendar.calendar.READ",
-  "ZohoCalendar.event.READ"
+  "ZohoCalendar.event.READ",
+  "ZohoCalendar.event.CREATE"
 ].join(",");
 
 const COOKIE_NAME = "curiose_zoho_refresh";
@@ -45,6 +46,50 @@ function cookieOptions(request, maxAge) {
   const secure = url.protocol === "https:" ? "; Secure" : "";
 
   return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+function allowedOrigin(origin, env, request) {
+  const configuredOrigins = (env.CORS_ORIGINS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
+
+  if (configuredOrigins.includes(origin)) {
+    return true;
+  }
+
+  try {
+    const url = new URL(origin);
+    const workerUrl = new URL(request.url);
+    const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
+    return url.protocol === "http:" &&
+      workerUrl.protocol === "http:" &&
+      loopbackHosts.includes(url.hostname) &&
+      loopbackHosts.includes(workerUrl.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function withCors(response, request, env) {
+  const origin = request.headers.get("Origin");
+
+  if (!origin || !allowedOrigin(origin, env, request)) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Access-Control-Allow-Credentials", "true");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type");
+  headers.append("Vary", "Origin");
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
 }
 
 function randomState() {
@@ -116,13 +161,14 @@ async function refreshAccessToken(refreshToken, env) {
   return result.access_token;
 }
 
-async function zohoRequest(path, accessToken) {
+async function zohoRequest(path, accessToken, options = {}) {
   const response = await fetch(`${ZOHO_CALENDAR}${path}`, {
-    method: "GET",
+    method: options.method || "GET",
     headers: {
       "Authorization": `Bearer ${accessToken}`,
       "Accept": "application/json"
-    }
+    },
+    body: options.body
   });
 
   const text = await response.text();
@@ -161,6 +207,33 @@ async function handleAuthorization(request, env) {
   }
 
   const state = randomState();
+  const url = new URL(request.url);
+  const returnTo = url.searchParams.get("returnTo");
+
+  if (returnTo) {
+    let returnOrigin;
+
+    try {
+      returnOrigin = new URL(returnTo).origin;
+    } catch {
+      return json({
+        success: false,
+        message: "Invalid return URL"
+      }, 400);
+    }
+
+    if (!allowedOrigin(returnOrigin, env, request)) {
+      return json({
+        success: false,
+        message: "The return URL origin is not allowed"
+      }, 400);
+    }
+  }
+
+  const stateCookie = encodeURIComponent(JSON.stringify({
+    state,
+    returnTo
+  }));
 
   const authorizationURL = new URL(
     `${ZOHO_ACCOUNTS}/oauth/v2/auth`
@@ -180,7 +253,7 @@ async function handleAuthorization(request, env) {
       "Location": authorizationURL.toString(),
       "Cache-Control": "no-store",
       "Set-Cookie":
-        `${STATE_COOKIE}=${state}; ${cookieOptions(request, 600)}`
+        `${STATE_COOKIE}=${stateCookie}; ${cookieOptions(request, 600)}`
     }
   });
 }
@@ -200,7 +273,13 @@ async function handleCallback(request, env) {
 
   const code = url.searchParams.get("code");
   const returnedState = url.searchParams.get("state");
-  const savedState = getCookie(request, STATE_COOKIE);
+  let savedState;
+
+  try {
+    savedState = JSON.parse(getCookie(request, STATE_COOKIE) || "null");
+  } catch {
+    savedState = null;
+  }
 
   if (!code) {
     return json({
@@ -211,11 +290,31 @@ async function handleCallback(request, env) {
 
   if (!returnedState ||
       !savedState ||
-      returnedState !== savedState) {
+      returnedState !== savedState.state) {
     return json({
       success: false,
       message: "Invalid OAuth state. Please try again."
     }, 403);
+  }
+
+  if (savedState.returnTo) {
+    let returnOrigin;
+
+    try {
+      returnOrigin = new URL(savedState.returnTo).origin;
+    } catch {
+      return json({
+        success: false,
+        message: "Invalid OAuth return URL"
+      }, 400);
+    }
+
+    if (!allowedOrigin(returnOrigin, env, request)) {
+      return json({
+        success: false,
+        message: "The OAuth return URL origin is not allowed"
+      }, 400);
+    }
   }
 
   try {
@@ -242,6 +341,17 @@ async function handleCallback(request, env) {
       "Set-Cookie",
       `${STATE_COOKIE}=; ${cookieOptions(request, 0)}`
     );
+
+    if (savedState.returnTo) {
+      const returnURL = new URL(savedState.returnTo);
+      returnURL.searchParams.set("zoho", "connected");
+      headers.set("Location", returnURL.toString());
+
+      return new Response(null, {
+        status: 303,
+        headers
+      });
+    }
 
     return new Response(
       `<!DOCTYPE html>
@@ -270,7 +380,7 @@ async function handleCallback(request, env) {
   }
 }
 
-async function handleCalendarRequest(request, env, path) {
+async function handleCalendarRequest(request, env, path, options = {}) {
   const refreshToken = getCookie(request, COOKIE_NAME);
 
   if (!refreshToken) {
@@ -286,7 +396,7 @@ async function handleCalendarRequest(request, env, path) {
       env
     );
 
-    return await zohoRequest(path, accessToken);
+    return await zohoRequest(path, accessToken, options);
 
   } catch (error) {
     return json({
@@ -297,17 +407,24 @@ async function handleCalendarRequest(request, env, path) {
   }
 }
 
-export default {
-  async fetch(request, env) {
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
 
     try {
       if (request.method === "OPTIONS") {
+        const origin = request.headers.get("Origin");
+        if (origin && !allowedOrigin(origin, env, request)) {
+          return json({
+            success: false,
+            message: "Origin is not allowed"
+          }, 403);
+        }
         return new Response(null, { status: 204 });
       }
 
-      if (request.method !== "GET") {
+      if (request.method !== "GET" &&
+          !(request.method === "POST" && path === "/api/calendar/events")) {
         return json({
           success: false,
           message: "Method not allowed"
@@ -341,6 +458,69 @@ export default {
       }
 
       if (path === "/api/calendar/events") {
+        if (request.method === "POST") {
+          let body;
+
+          try {
+            body = await request.json();
+          } catch {
+            return json({
+              success: false,
+              message: "Request body must be valid JSON"
+            }, 400);
+          }
+
+          if (!body || typeof body !== "object") {
+            return json({
+              success: false,
+              message: "Request body must be a JSON object"
+            }, 400);
+          }
+
+          if (typeof body.calendarUid !== "string" ||
+              !body.calendarUid.trim() ||
+              typeof body.title !== "string" ||
+              !body.title.trim() ||
+              typeof body.start !== "string" ||
+              typeof body.timezone !== "string" ||
+              !body.timezone.trim()) {
+            return json({
+              success: false,
+              message: "calendarUid, title, start, and timezone are required"
+            }, 400);
+          }
+
+          const startDate = new Date(body.start);
+          if (Number.isNaN(startDate.getTime())) {
+            return json({
+              success: false,
+              message: "The event start time is invalid"
+            }, 400);
+          }
+
+          const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+          const toZohoDateTime = date =>
+            date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+          const eventData = {
+            title: body.title.trim().slice(0, 80),
+            dateandtime: {
+              start: toZohoDateTime(startDate),
+              end: toZohoDateTime(endDate),
+              timezone: body.timezone.trim()
+            },
+            isallday: false
+          };
+          const query = new URLSearchParams({
+            eventdata: JSON.stringify(eventData)
+          });
+          const apiPath =
+            `/calendars/${encodeURIComponent(body.calendarUid)}/events?${query}`;
+
+          return await handleCalendarRequest(request, env, apiPath, {
+            method: "POST"
+          });
+        }
+
         const calendarUid = url.searchParams.get("calendarUid");
         const start = url.searchParams.get("start");
         const end = url.searchParams.get("end");
@@ -369,14 +549,29 @@ export default {
       }
 
       if (path === "/auth/status") {
-        const connected = Boolean(
-          getCookie(request, COOKIE_NAME)
-        );
+        const refreshToken = getCookie(request, COOKIE_NAME);
 
-        return json({
-          success: true,
-          connected
-        });
+        if (!refreshToken) {
+          return json({
+            success: true,
+            connected: false
+          });
+        }
+
+        try {
+          await refreshAccessToken(refreshToken, env);
+          return json({
+            success: true,
+            connected: true
+          });
+        } catch (error) {
+          return json({
+            success: false,
+            connected: false,
+            message: "Zoho session could not be refreshed. Please reconnect.",
+            error: error.message
+          }, 502);
+        }
       }
 
       if (path === "/auth/logout") {
@@ -409,5 +604,14 @@ export default {
         error: error.message
       }, 500);
     }
+}
+
+export default {
+  async fetch(request, env) {
+    return withCors(
+      await handleRequest(request, env),
+      request,
+      env
+    );
   }
 };
