@@ -32,7 +32,7 @@
     <app-sidebar brand="Curiose"></app-sidebar>
     <app-topbar brand="Curiose"></app-topbar>
     
-    <main class="settings" style="padding: 24px 28px 32px">
+    <main class="settings">
       <div class="settings-sticky">
         <header class="settings-header">
           <div class="settings-header__copy">
@@ -43,78 +43,171 @@
           <button class="save-button" type="button" id="save-button">Save Changes</button>
         </header>
         <nav class="tabs" role="tablist" aria-label="Settings sections">
-          <button class="tab" id="tab-account" role="tab" aria-selected="true" aria-controls="panel-account">♙ Account Settings</button>
+          <button class="tab" id="tab-account" role="tab" aria-selected="true" aria-controls="panel-account">♙ Account</button>
           <button class="tab" id="tab-appearance" role="tab" aria-selected="false" aria-controls="panel-appearance" tabindex="-1">◉ Appearance</button>
         </nav>
       </div>
 
       <section class="panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">
-        <section class="section">
-          <h2>Profile Information</h2>
-          <p class="description">Manage your personal details and keep your contact info up to date.</p>
-          <div class="profile-row"><span>Profile Picture</span>
-            <div class="profile-actions"><span class="avatar" aria-label="Profile picture" id="getInitials"></span><button class="text-button" type="button">Delete</button><button class="text-button update" type="button">Update</button></div>
+        <section class="section settings-card">
+          <header class="settings-card__header">
+            <h2>Profile Information</h2>
+            <p class="description">Manage your personal details and keep your contact info up to date.</p>
+          </header>
+          <div class="settings-card__row">
+            <span class="settings-card__label">Profile picture</span>
+            <div class="settings-card__control profile-actions">
+              <span class="avatar" aria-label="Profile picture" id="getInitials"></span>
+              <button class="settings-button settings-button--secondary" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>Change photo</span>
+              </button>
+              <button class="settings-button settings-button--danger" type="button">Remove</button>
+            </div>
           </div>
-          <label class="field-row"><span>Name</span><input id="settings-name" value="" /></label>
-          <label class="field-row"><span>Email</span><input id="settings-email" type="email" value="" /></label>
-          <label class="field-row"><span>Phone Number</span><input id="settings-phone" type="tel" value="" /></label>
+          <label class="settings-card__row">
+            <span class="settings-card__label">Full name</span>
+            <span class="settings-card__control"><input class="settings-input" id="settings-name" autocomplete="name" value="" /></span>
+          </label>
+          <label class="settings-card__row">
+            <span class="settings-card__label">Email</span>
+            <span class="settings-card__control"><input class="settings-input" id="settings-email" type="email" autocomplete="email" value="" /></span>
+          </label>
+          <label class="settings-card__row">
+            <span class="settings-card__label">Phone number</span>
+            <span class="settings-card__control"><input class="settings-input" id="settings-phone" type="tel" autocomplete="tel" placeholder="Add a phone number" value="" /></span>
+          </label>
         </section>
-        <section class="section">
-          <h2>Security</h2>
-          <p class="description">Keep your account secure with extra authentication and alerts.</p>
-          <label class="toggle-row"><span>Two-Factor Authentication</span><span class="toggle-control"><input id="settings-two-factor" type="checkbox" checked /><span class="sr-only">Enable two-factor authentication</span></span></label>
-          <p class="hint">Add an extra layer of protection to your account.</p>
-          <label class="toggle-row"><span>Login Alert Notifications</span><span class="toggle-control"><input id="settings-login-alerts" type="checkbox" checked /><span class="sr-only">Enable login alerts</span></span></label>
-          <p class="hint">Get notified when your account is accessed from a new device.</p>
+
+        <section class="section settings-card">
+          <header class="settings-card__header">
+            <h2>Security</h2>
+            <p class="description">Extra protection for your account.</p>
+          </header>
+          <label class="settings-card__row settings-card__row--toggle">
+            <span class="settings-card__copy">
+              <strong>Two-factor authentication</strong>
+              <span>Require a code from your phone when you sign in.</span>
+            </span>
+            <span class="settings-switch">
+              <input id="settings-two-factor" type="checkbox" role="switch" checked />
+              <span class="sr-only">Enable two-factor authentication</span>
+            </span>
+          </label>
+          <label class="settings-card__row settings-card__row--toggle">
+            <span class="settings-card__copy">
+              <strong>Login alerts</strong>
+              <span>Email me when my account is used on a new device.</span>
+            </span>
+            <span class="settings-switch">
+              <input id="settings-login-alerts" type="checkbox" role="switch" checked />
+              <span class="sr-only">Enable login alerts</span>
+            </span>
+          </label>
         </section>
-        <section class="section">
-          <h2>Security</h2>
-          <p class="description">Password Management</p>
-          <label class="field-row"><span>Old Password</span><span class="password-field"><input id="settings-old-password" type="password" /><button class="text-button" type="button" id="toggle-old-password">Show</button></span></label>
-          <label class="field-row"><span>New Password</span><input id="settings-new-password" type="password" placeholder="Enter a new password" /></label>
+
+        <section class="section settings-card">
+          <header class="settings-card__header">
+            <h2>Password</h2>
+            <p class="description">Use at least 8 characters, with a number and a symbol.</p>
+          </header>
+          <div class="settings-card__row">
+            <label class="settings-card__label" for="settings-old-password">Current password</label>
+            <span class="settings-card__control password-field">
+              <input class="settings-input" id="settings-old-password" type="password" autocomplete="current-password" />
+              <button class="password-toggle" type="button" data-toggle-password="settings-old-password" aria-label="Show password" aria-pressed="false">
+                <svg class="password-toggle__show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="password-toggle__hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+              </button>
+            </span>
+          </div>
+          <div class="settings-card__row">
+            <label class="settings-card__label" for="settings-new-password">New password</label>
+            <span class="settings-card__control password-field">
+              <input class="settings-input" id="settings-new-password" type="password" autocomplete="new-password" />
+              <button class="password-toggle" type="button" data-toggle-password="settings-new-password" aria-label="Show password" aria-pressed="false">
+                <svg class="password-toggle__show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="password-toggle__hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+              </button>
+            </span>
+          </div>
+          <div class="settings-card__footer">
+            <button class="save-button" type="button">Update password</button>
+          </div>
         </section>
       </section>
 
       <section class="panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" hidden>
-        <section class="section" style="position: sticky;height: 100vh;">
-          <h2>Appearance</h2>
-          <p class="description">Choose the theme and display preferences for your workspace.</p>
-          <fieldset class="theme-options">
-            <legend>Theme</legend>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="light" />
-              <span class="theme-preview theme-preview--light" aria-hidden="true">
-                <span class="theme-preview__sidebar"></span>
-                <span class="theme-preview__content"><i></i><i></i><i></i></span>
-              </span>
-              <span class="theme-option__copy">
-                <strong>Light</strong>
-                <small>Always use the light appearance</small>
-              </span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="dark" />
-              <span class="theme-preview theme-preview--dark" aria-hidden="true">
-                <span class="theme-preview__sidebar"></span>
-                <span class="theme-preview__content"><i></i><i></i><i></i></span>
-              </span>
-              <span class="theme-option__copy">
-                <strong>Dark</strong>
-                <small>Always use the dark appearance</small>
-              </span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="system" />
-              <span class="theme-preview theme-preview--system" aria-hidden="true">
-                <span class="theme-preview__sidebar"></span>
-                <span class="theme-preview__content"><i></i><i></i><i></i></span>
-              </span>
-              <span class="theme-option__copy">
-                <strong>System</strong>
-                <small>Match your device appearance</small>
-              </span>
-            </label>
+        <section class="section settings-card">
+          <header class="settings-card__header">
+            <h2>Appearance</h2>
+            <p class="description">Choose how your workspace looks on this device.</p>
+          </header>
+
+          <fieldset class="settings-card__row settings-card__row--top">
+            <legend class="sr-only">Theme</legend>
+            <span class="settings-card__copy" aria-hidden="true">
+              <strong>Theme</strong>
+              <span id="theme-status"></span>
+            </span>
+            <span class="settings-card__control theme-options">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="light" />
+                <span class="theme-preview theme-preview--light" aria-hidden="true">
+                  <span class="theme-preview__sidebar"></span>
+                  <span class="theme-preview__content"><i></i><i></i><i></i></span>
+                </span>
+                <span class="theme-option__name">Light</span>
+                <span class="theme-option__check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 12.5 4 4 8-9"/></svg></span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="dark" />
+                <span class="theme-preview theme-preview--dark" aria-hidden="true">
+                  <span class="theme-preview__sidebar"></span>
+                  <span class="theme-preview__content"><i></i><i></i><i></i></span>
+                </span>
+                <span class="theme-option__name">Dark</span>
+                <span class="theme-option__check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 12.5 4 4 8-9"/></svg></span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="system" />
+                <span class="theme-preview theme-preview--system" aria-hidden="true">
+                  <span class="theme-preview__sidebar"></span>
+                  <span class="theme-preview__content"><i></i><i></i><i></i></span>
+                </span>
+                <span class="theme-option__name">System</span>
+                <span class="theme-option__check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 12.5 4 4 8-9"/></svg></span>
+              </label>
+            </span>
           </fieldset>
+
+          <fieldset class="settings-card__row">
+            <legend class="sr-only">Text size</legend>
+            <span class="settings-card__copy" aria-hidden="true">
+              <strong>Text size</strong>
+              <span>Applies across the portal</span>
+            </span>
+            <span class="settings-card__control text-size-options">
+              <label class="text-size-option"><input type="radio" name="text-size" value="small" /><span>Small</span></label>
+              <label class="text-size-option"><input type="radio" name="text-size" value="default" checked /><span>Default</span></label>
+              <label class="text-size-option"><input type="radio" name="text-size" value="large" /><span>Large</span></label>
+            </span>
+          </fieldset>
+
+          <div class="settings-card__row">
+            <span class="settings-card__copy">
+              <strong id="time-zone-label">Time zone</strong>
+              <span>Used for meetings and deadlines</span>
+            </span>
+            <span class="settings-card__control"><select class="settings-input settings-select" id="settings-time-zone" aria-labelledby="time-zone-label"></select></span>
+          </div>
+
+          <div class="settings-card__row">
+            <span class="settings-card__copy">
+              <strong id="date-format-label">Date format</strong>
+            </span>
+            <span class="settings-card__control"><select class="settings-input settings-select" id="settings-date-format" aria-labelledby="date-format-label"></select></span>
+          </div>
         </section>
       </section>
       <p class="notice" id="notice" aria-live="polite"></p>
