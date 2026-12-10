@@ -65,8 +65,7 @@ class AppTopbar extends HTMLElement {
       typeof user.name === "string" && user.name.trim()
         ? user.name.trim()
         : "User";
-    const email = escapeHtml(user.email ?? "");
-    const role = escapeHtml(
+        const role = escapeHtml(
       typeof user.role === "string"
         ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
         : "Member",
@@ -91,14 +90,19 @@ class AppTopbar extends HTMLElement {
     const showZohoConnection = !document.querySelector(".calendar-app");
 
     this.innerHTML = `
-      <header class="app-topbar" aria-label="Workspace top bar">
-        <div class="app-topbar__identity">
-          <span class="app-topbar__brand">${brand} HUB</span>
-          <span class="app-topbar__tagline">Your creative workspace</span>
+      <header class="app-topbar">
+        <button type="button" class="icon-btn app-topbar__menu" data-nav-toggle
+                aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <a class="app-topbar__mark" href="dashboard.html" aria-label="${brand} home">
+          <img src="../../assets/curiose-mark.png" alt="" width="28" height="28">
+        </a>
+        <div class="app-topbar__status">
           ${showZohoConnection ? `
             <div class="zoho-connection">
-              <span class="zoho-connection__status" data-zoho-connection-status role="status" aria-live="polite">Checking Zoho connection...</span>
-              <button type="button" class="zoho-connection__button" data-zoho-connection-button hidden>Connect Zoho</button>
+              <span class="zoho-connection__status" data-zoho-connection-status role="status" aria-live="polite">Checking Zoho…</span>
+              <button type="button" class="btn btn--secondary btn--sm zoho-connection__button" data-zoho-connection-button hidden>Connect Zoho</button>
             </div>
           ` : ""}
         </div>
@@ -108,17 +112,19 @@ class AppTopbar extends HTMLElement {
             <span class="app-topbar__avatar" aria-hidden="true">${initials}</span>
             <span class="app-topbar__user-details">
               <strong>${escapeHtml(name)}</strong>
-              <span>${email}</span>
+              <span>${role}</span>
             </span>
-            <span class="app-topbar__role">${role}</span>
-            <button type="button" class="sidebar__logout" data-logout>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-              <span>Log out</span>
+            <button type="button" class="icon-btn" data-logout aria-label="Log out" title="Log out">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 17l5-5-5-5M20 12H9"/><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/></svg>
             </button>
           </div>
         </div>
       </header>
     `;
+
+    this.querySelector("[data-nav-toggle]").addEventListener("click", () =>
+      window.AppNav?.toggle(),
+    );
 
     this.querySelector("[data-logout]").addEventListener("click", () =>
       Auth.logout(),
@@ -131,6 +137,7 @@ class AppTopbar extends HTMLElement {
       const setStatus = (state, message, connected = false) => {
         status.dataset.state = state;
         status.textContent = message;
+        status.title = message;
         connectButton.hidden = connected;
       };
 
@@ -145,7 +152,7 @@ class AppTopbar extends HTMLElement {
         return;
       }
       if (cachedSession?.connected === false) {
-        setStatus("disconnected", "Zoho needs attention. Click to reconnect.");
+        setStatus("disconnected", "Zoho needs reconnecting");
         return;
       }
 
@@ -169,7 +176,7 @@ class AppTopbar extends HTMLElement {
               events: {},
             });
             if (window.CURIOSE_RECONNECT_ZOHO()) return;
-            setStatus("disconnected", "Zoho needs attention. Click to reconnect.");
+            setStatus("disconnected", "Zoho needs reconnecting");
             return;
           }
           window.CURIOSE_ZOHO_SESSION.update({ connected: true });
@@ -189,10 +196,15 @@ class AppTopbar extends HTMLElement {
               events: {},
             });
             if (window.CURIOSE_RECONNECT_ZOHO()) return;
-            setStatus("disconnected", "Zoho needs attention. Click to reconnect.");
+            setStatus("disconnected", "Zoho needs reconnecting");
             return;
           }
-          setStatus("error", error.message);
+          setStatus(
+            "error",
+            error instanceof TypeError
+              ? "Zoho sync offline"
+              : error.message,
+          );
         });
     }
   }

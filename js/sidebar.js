@@ -91,10 +91,10 @@ class AppSidebar extends HTMLElement {
     );
 
     this.innerHTML = `
-            <nav class="sidebar" aria-label="Main navigation">
-                <a class="sidebar__brand" href="dashboard.html">
-                    <img src="../../assets/android-chrome-dark-512x512.png" alt="brand logo">
-                    <span>${brand}</span>
+            <nav class="sidebar" id="app-sidebar" aria-label="Main navigation">
+                <a class="sidebar__brand" href="dashboard.html" translate="no">
+                    <img src="../../assets/curiose-mark.png" alt="" width="32" height="32">
+                    <span>${brand}<span class="sidebar__brand-dot" aria-hidden="true">.</span></span>
                 </a>
                 <div class="sidebar__groups">
                     ${NAV_GROUPS.map(({ label, links }) => {
@@ -131,12 +131,71 @@ class AppSidebar extends HTMLElement {
                         `;
                     }).join("")}
                 </div>
-                <div class="sidebar__footer">
-              
-                </div>
             </nav>
         `;
+
+    // Skip link: keyboard users jump past the navigation to the page content.
+    const main = document.querySelector(".layout > main");
+    if (main && !document.querySelector(".skip-link")) {
+      if (!main.id) main.id = "main";
+      const skip = document.createElement("a");
+      skip.className = "skip-link";
+      skip.href = `#${main.id}`;
+      skip.textContent = "Skip to content";
+      document.body.prepend(skip);
+    }
+
+    const scrim = document.createElement("div");
+    scrim.className = "app-scrim";
+    scrim.addEventListener("click", () => AppNav.close());
+    document.body.append(scrim);
+    AppNav.syncInert();
   }
 }
+
+// Off-canvas navigation below 1024px. The topbar's menu button calls AppNav.toggle().
+const AppNav = {
+  mobileQuery: matchMedia("(max-width: 1023px)"),
+  toggleButton: () => document.querySelector("[data-nav-toggle]"),
+  isOpen: () => document.documentElement.classList.contains("nav-open"),
+
+  // Off-canvas and closed = inert, so hidden links can't be tabbed to or read out.
+  syncInert() {
+    const nav = document.getElementById("app-sidebar");
+    if (nav) nav.inert = this.mobileQuery.matches && !this.isOpen();
+  },
+
+  open() {
+    document.documentElement.classList.add("nav-open");
+    this.syncInert();
+    this.toggleButton()?.setAttribute("aria-expanded", "true");
+    this.toggleButton()?.setAttribute("aria-label", "Close navigation");
+    // Land on the current page link; fall back to the first link.
+    (document.querySelector(".sidebar__link.is-active") ||
+      document.querySelector(".sidebar__link"))?.focus();
+  },
+
+  close({ restoreFocus = true } = {}) {
+    if (!this.isOpen()) return;
+    document.documentElement.classList.remove("nav-open");
+    this.syncInert();
+    this.toggleButton()?.setAttribute("aria-expanded", "false");
+    this.toggleButton()?.setAttribute("aria-label", "Open navigation");
+    if (restoreFocus) this.toggleButton()?.focus();
+  },
+
+  toggle() {
+    this.isOpen() ? this.close() : this.open();
+  },
+};
+
+window.AppNav = AppNav;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && AppNav.isOpen()) AppNav.close();
+});
+AppNav.mobileQuery.addEventListener("change", (event) => {
+  if (!event.matches) AppNav.close({ restoreFocus: false });
+  AppNav.syncInert();
+});
 
 customElements.define("app-sidebar", AppSidebar);
