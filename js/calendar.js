@@ -18,6 +18,7 @@
   ) return;
 
   const apiBase = new URL(calendarApp.dataset.apiBase || window.location.origin);
+  const localEventsStorageKey = "curiose.calendar.local-events";
   const eventRefreshInterval = 30_000;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -35,7 +36,25 @@
     new Date(today.getFullYear(), today.getMonth(), 1),
   );
   visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
-  let customEvents = [];
+  const readLocalEvents = () => {
+    try {
+      const savedEvents = JSON.parse(localStorage.getItem(localEventsStorageKey) || "[]");
+      if (!Array.isArray(savedEvents)) return [];
+
+      return savedEvents.filter(
+        (event) =>
+          event &&
+          typeof event.date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(event.date) &&
+          typeof event.time === "string" &&
+          typeof event.title === "string",
+      );
+    } catch {
+      localStorage.removeItem(localEventsStorageKey);
+      return [];
+    }
+  };
+  let customEvents = readLocalEvents();
   let zohoEvents = [];
   let zohoConnected = savedSession.connected === true;
   let eventRefreshTimer;
@@ -99,6 +118,16 @@
       selectedDate: dateKey(selectedDate),
       visibleMonth: dateKey(visibleMonth),
     });
+  }
+
+  function saveLocalEvents() {
+    try {
+      localStorage.setItem(localEventsStorageKey, JSON.stringify(customEvents));
+      return true;
+    } catch {
+      setZohoStatus("This event is visible now, but browser storage is unavailable.");
+      return false;
+    }
   }
 
   function eventCacheKey(calendarUid) {
@@ -182,7 +211,7 @@
 
       monthGrid.insertAdjacentHTML(
         "beforeend",
-        `<div class="${classes.join(" ")}" role="gridcell" aria-label="${formatMonth(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}"><span class="calendar-day__number">${date.getDate()}</span>${eventMarkup}</div>`,
+        `<div class="${classes.join(" ")}" role="gridcell" data-date="${dateKey(date)}" aria-label="${formatMonth(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}"><span class="calendar-day__number">${date.getDate()}</span>${eventMarkup}</div>`,
       );
     }
   }
@@ -480,6 +509,14 @@
     render();
     loadEventsForVisibleMonth();
   });
+  monthGrid.addEventListener("click", (event) => {
+    const day = event.target.closest("[data-date]");
+    if (!day) return;
+
+    selectedDate = new Date(`${day.dataset.date}T00:00:00`);
+    saveCalendarView();
+    render();
+  });
   zohoCalendarSelect.addEventListener("change", () => {
     updateSession({ selectedCalendarUid: zohoCalendarSelect.value });
     loadEventsForVisibleMonth();
@@ -557,6 +594,7 @@
     }
 
     customEvents.push({ date, time, title });
+    saveLocalEvents();
     selectedDate = new Date(`${date}T00:00:00`);
     visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
     dialog.close();

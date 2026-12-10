@@ -132,6 +132,11 @@ const emptyState = document.getElementById("project-plan-empty");
 const retryButton = document.getElementById("project-plan-retry");
 const dateRange = document.getElementById("project-plan-date-range");
 const title = document.getElementById("project-plan-title");
+const progressLabel = document.getElementById("project-plan-progress-label");
+const progressBar = document.getElementById("project-plan-progress");
+const previousRangeButton = document.getElementById("timeline-previous");
+const todayRangeButton = document.getElementById("timeline-today");
+const nextRangeButton = document.getElementById("timeline-next");
 
 const projectDialog = document.getElementById("project-dialog");
 const sectionDialog = document.getElementById("section-dialog");
@@ -144,6 +149,7 @@ const taskSectionSelect = document.getElementById("task-section");
 let plan = null;
 let editingSectionId = null;
 let editingTaskId = null;
+const collapsedSections = new Set();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parseDate(value) {
@@ -169,14 +175,17 @@ function formatDate(date) {
 
 function formatDateRange(startDate, endDate) {
   if (!startDate || !endDate) return "Timeline";
-  return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  const options = { day: "numeric", month: "short", year: "numeric" };
+  return `${new Intl.DateTimeFormat(undefined, options).format(startDate)} - ${new Intl.DateTimeFormat(undefined, options).format(endDate)}`;
 }
 
 function escapeText(value) {
   return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function makeId(prefix) {
@@ -243,13 +252,73 @@ function getRowColor(section) {
   }[section?.color] || section?.color || "#5e72d8";
 }
 
-function buildDateColumns(startDate, endDate) {
-  const totalDays = Math.round((endDate - startDate) / DAY_MS);
-  const columnCount = Math.max(7, totalDays + 1);
-  const step = totalDays / (columnCount - 1);
-  return Array.from({ length: columnCount }, (_, index) =>
-    new Date(startDate.getTime() + Math.round(step * index) * DAY_MS),
+function dayIndex(date, origin) {
+  const dateValue = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const originValue = Date.UTC(
+    origin.getFullYear(),
+    origin.getMonth(),
+    origin.getDate(),
   );
+  return Math.round((dateValue - originValue) / DAY_MS);
+}
+
+function buildDateColumns(startDate, endDate) {
+  const totalDays = dayIndex(endDate, startDate);
+  if (totalDays < 0) return [];
+  return Array.from(
+    { length: totalDays + 1 },
+    (_, index) =>
+      new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate() + index,
+      ),
+  );
+}
+
+function updateProjectProgress() {
+  const tasks = plan.sections.flatMap((section) => section.tasks || []);
+  const completed = tasks.filter((task) =>
+    ["done", "complete", "completed"].includes(
+      String(task.status || "").toLowerCase(),
+    ),
+  ).length;
+  const percentage = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+  progressLabel.textContent = `${completed} of ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} complete`;
+  progressBar.setAttribute("aria-valuenow", String(percentage));
+  progressBar.querySelector("span").style.width = `${percentage}%`;
+}
+
+function taskStatusClass(status) {
+  return String(status || "Upcoming")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function rowActionMarkup(action, id, label, entity) {
+  const icon = action === "edit"
+    ? '<path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z"/>'
+    : '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>';
+  const dataAttribute = `data-${action}-${entity}`;
+  return `<button type="button" class="gantt__icon-button" ${dataAttribute}="${escapeText(id)}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
+}
+
+function scrollToToday(behavior = "smooth") {
+  if (!plan) return;
+  const startDate = parseDate(plan.startDate);
+  const endDate = parseDate(plan.endDate);
+  const today = parseDate(toDateInput(new Date()));
+  if (!startDate || !endDate || !today || today < startDate || today > endDate) {
+    gantt.scrollTo({ left: 0, behavior });
+    return;
+  }
+  const columns = buildDateColumns(startDate, endDate);
+  const dayWidth = timeline.clientWidth / columns.length;
+  gantt.scrollTo({
+    left: Math.max(0, dayIndex(today, startDate) * dayWidth),
+    behavior,
+  });
 }
 
 function renderGantt() {
@@ -267,21 +336,36 @@ function renderGantt() {
   title.textContent = plan.title;
   dateRange.textContent = formatDateRange(startDate, endDate);
   const dates = buildDateColumns(startDate, endDate);
+  if (!dates.length) {
+    gantt.hidden = true;
+    emptyState.hidden = false;
+    emptyState.querySelector("strong").textContent = "Invalid project dates";
+    emptyState.querySelector("span").textContent =
+      "The project end date must be on or after its start date.";
+    return;
+  }
+  updateProjectProgress();
   timeline.style.gridTemplateColumns =
     `repeat(${dates.length}, minmax(74px, 1fr))`;
 
   dates.forEach((date) => {
     const label = document.createElement("span");
-    label.textContent = formatDate(date);
+    const isToday = toDateInput(date) === toDateInput(new Date());
+    label.className = isToday ? "gantt__date-label is-today" : "gantt__date-label";
+    label.innerHTML =
+      `${isToday ? '<span class="gantt__today-badge">Today</span>' : ""}` +
+      `<span>${formatDate(date)}</span>`;
     timeline.append(label);
   });
 
   const rows = [];
   plan.sections.forEach((section) => {
     rows.push({ kind: "section", section });
-    (section.tasks || []).forEach((task) =>
-      rows.push({ kind: "task", section, task }),
-    );
+    if (!collapsedSections.has(section.id)) {
+      (section.tasks || []).forEach((task) =>
+        rows.push({ kind: "task", section, task }),
+      );
+    }
   });
 
   if (!rows.length) {
@@ -296,7 +380,15 @@ function renderGantt() {
   gantt.hidden = false;
   emptyState.hidden = true;
   gantt.style.setProperty("--gantt-columns", dates.length);
-  gantt.style.setProperty("--gantt-min-width", `${dates.length * 74 + 252}px`);
+  gantt.style.setProperty("--gantt-min-width", `${dates.length * 74}px`);
+  const todayIndex = dates.findIndex(
+    (date) => toDateInput(date) === toDateInput(new Date()),
+  );
+  grid.style.setProperty(
+    "--gantt-today-left",
+    `${Math.max(0, todayIndex) / dates.length * 100}%`,
+  );
+  grid.classList.toggle("has-today", todayIndex >= 0);
 
   rows.forEach((row) => {
     const label = document.createElement("div");
@@ -307,20 +399,35 @@ function renderGantt() {
 
     if (row.kind === "section") {
       label.style.setProperty("--row-color", getRowColor(row.section));
-      label.innerHTML = `<span>${escapeText(row.section.title)}</span>`;
+      const taskCount = (row.section.tasks || []).length;
+      const collapsed = collapsedSections.has(row.section.id);
+      label.innerHTML =
+        `<button type="button" class="gantt__section-toggle" data-toggle-section="${escapeText(row.section.id)}" aria-expanded="${!collapsed}">` +
+          `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>` +
+          `<span class="gantt__section-name">${escapeText(row.section.title)}</span>` +
+          `<span class="gantt__section-count">${taskCount}</span>` +
+        `</button>`;
       const actions = document.createElement("span");
       actions.className = "gantt__row-actions";
-      actions.innerHTML =
-        `<button type="button" data-edit-section="${escapeText(row.section.id)}" aria-label="Edit section">Edit</button>` +
-        `<button type="button" data-delete-section="${escapeText(row.section.id)}" aria-label="Delete section">Delete</button>`;
+      actions.innerHTML = rowActionMarkup("edit", row.section.id, "Edit section", "section") +
+        rowActionMarkup("delete", row.section.id, "Delete section", "section");
       label.append(actions);
     } else {
-      label.innerHTML = `<span>${escapeText(row.task.name)}</span>`;
+      const status = String(row.task.status || "Upcoming");
+      const assignee = String(row.task.assignee || row.task.assignedTo || "").trim();
+      label.dataset.taskId = row.task.id;
+      label.innerHTML =
+        `<span class="gantt__task-copy">` +
+          `<button type="button" class="gantt__task-name" data-edit-task="${escapeText(row.task.id)}">${escapeText(row.task.name)}</button>` +
+          `<span class="gantt__task-meta">` +
+            `<span class="gantt__status gantt__status--${taskStatusClass(status)}"><i aria-hidden="true"></i>${escapeText(status)}</span>` +
+            `<span class="gantt__task-assignee">${escapeText(assignee || "Unassigned")}</span>` +
+          `</span>` +
+        `</span>`;
       const actions = document.createElement("span");
       actions.className = "gantt__row-actions";
-      actions.innerHTML =
-        `<button type="button" data-edit-task="${escapeText(row.task.id)}" aria-label="Edit task">Edit</button>` +
-        `<button type="button" data-delete-task="${escapeText(row.task.id)}" aria-label="Delete task">Delete</button>`;
+      actions.innerHTML = rowActionMarkup("edit", row.task.id, "Edit task", "task") +
+        rowActionMarkup("delete", row.task.id, "Delete task", "task");
       label.append(actions);
     }
     labels.append(label);
@@ -330,37 +437,40 @@ function renderGantt() {
       row.kind === "section"
         ? "gantt__section-row"
         : "gantt__task-row";
+    if (row.kind === "section") {
+      gridRow.style.setProperty("--row-color", getRowColor(row.section));
+    }
 
     if (row.kind === "task") {
       const taskStart = parseDate(row.task.startDate);
       const taskEnd = parseDate(row.task.endDate);
-      if (!taskStart || !taskEnd) {
+      if (!taskStart || !taskEnd || taskEnd < taskStart) {
         grid.append(gridRow);
         return;
       }
 
-      const totalMs = endDate - startDate;
-      const left = totalMs > 0
-        ? Math.max(0, Math.min(100, ((taskStart - startDate) / totalMs) * 100))
-        : 0;
-      const right = totalMs > 0
-        ? Math.max(left, Math.min(100, ((taskEnd - startDate + DAY_MS) / totalMs) * 100))
-        : 100;
+      const firstDay = Math.max(0, Math.min(dates.length - 1, dayIndex(taskStart, startDate)));
+      const lastDay = Math.max(firstDay, Math.min(dates.length - 1, dayIndex(taskEnd, startDate)));
+      const left = (firstDay / dates.length) * 100;
+      const width = ((lastDay - firstDay + 1) / dates.length) * 100;
 
       const color = row.task.color || row.section.color || "blue";
       const allowed = ["amber", "blue", "violet", "pink", "coral"];
-      const bar = document.createElement("div");
+      const bar = document.createElement("button");
+      bar.type = "button";
       bar.className =
         `gantt-bar gantt-bar--${allowed.includes(color) ? color : "blue"}`;
       bar.style.left = `${left}%`;
-      bar.style.width = `${Math.max(right - left, 1)}%`;
-      bar.innerHTML =
-        `<span>${escapeText(row.task.status || "")}</span><i aria-hidden="true"></i>`;
-      bar.title = `${row.task.name}: ${row.task.status || ""}`;
+      bar.style.width = `${width}%`;
+      bar.dataset.editTask = row.task.id;
+      bar.setAttribute("aria-label", `Edit task: ${row.task.name}`);
+      bar.innerHTML = `<span>${escapeText(row.task.name)}</span>`;
+      bar.title = `${row.task.name}: ${formatDate(taskStart)} - ${formatDate(taskEnd)}`;
       gridRow.append(bar);
     }
     grid.append(gridRow);
   });
+
 }
 
 async function loadProjectPlan() {
@@ -386,6 +496,7 @@ async function loadProjectPlan() {
       return;
     }
     renderGantt();
+    requestAnimationFrame(() => scrollToToday("auto"));
     setNotice("", "ready");
   } catch (error) {
     plan = null;
@@ -489,6 +600,41 @@ function populateTaskSections(selectedId = "") {
     taskSectionSelect.append(option);
   });
 }
+
+function openTaskEditor(taskId) {
+  editingTaskId = taskId;
+  let task = null;
+  let sectionId = "";
+  plan.sections.forEach((section) => {
+    const found = (section.tasks || []).find((item) => item.id === taskId);
+    if (found) {
+      task = found;
+      sectionId = section.id;
+    }
+  });
+  if (!task) return;
+
+  document.getElementById("task-dialog-title").textContent = "Edit task";
+  taskForm.elements.name.value = task.name || "";
+  taskForm.elements.assignee.value = task.assignee || task.assignedTo || "";
+  taskForm.elements.startDate.value = task.startDate || "";
+  taskForm.elements.endDate.value = task.endDate || "";
+  taskForm.elements.status.value = task.status || "Upcoming";
+  populateTaskSections(sectionId);
+  openDialog(taskDialog);
+}
+
+function scrollTimelineByRange(direction) {
+  const visibleTimelineWidth = gantt.clientWidth - labels.offsetWidth;
+  gantt.scrollBy({
+    left: direction * Math.max(visibleTimelineWidth, 74),
+    behavior: "smooth",
+  });
+}
+
+previousRangeButton.addEventListener("click", () => scrollTimelineByRange(-1));
+nextRangeButton.addEventListener("click", () => scrollTimelineByRange(1));
+todayRangeButton.addEventListener("click", () => scrollToToday());
 
 document.getElementById("project-section-add").addEventListener("click", () => {
   if (!plan) {
@@ -601,9 +747,15 @@ taskForm.addEventListener("submit", async (event) => {
   noticeElement.textContent = "";
 
   const task = {
+    ...(editingTaskId
+      ? plan.sections
+          .flatMap((section) => section.tasks || [])
+          .find((item) => item.id === editingTaskId) || {}
+      : {}),
     id: editingTaskId || makeId("task"),
     name: taskName,
     sectionId,
+    assignee: String(taskForm.elements.assignee.value || "").trim(),
     startDate,
     endDate,
     status: taskForm.elements.status.value,
@@ -643,6 +795,24 @@ taskForm.addEventListener("submit", async (event) => {
 });
 
 labels.addEventListener("click", async (event) => {
+  const sectionToggle = event.target.closest("[data-toggle-section]");
+  if (sectionToggle) {
+    const sectionId = sectionToggle.dataset.toggleSection;
+    if (collapsedSections.has(sectionId)) {
+      collapsedSections.delete(sectionId);
+    } else {
+      collapsedSections.add(sectionId);
+    }
+    renderGantt();
+    return;
+  }
+
+  const taskLabel = event.target.closest(".gantt__task-label[data-task-id]");
+  if (taskLabel && !event.target.closest(".gantt__row-actions")) {
+    openTaskEditor(taskLabel.dataset.taskId);
+    return;
+  }
+
   const editSectionButton = event.target.closest("[data-edit-section]");
   const deleteSectionButton = event.target.closest("[data-delete-section]");
   const editTaskButton = event.target.closest("[data-edit-task]");
@@ -679,24 +849,7 @@ labels.addEventListener("click", async (event) => {
   }
 
   if (editTaskButton) {
-    editingTaskId = editTaskButton.dataset.editTask;
-    let task = null;
-    let sectionId = "";
-    plan.sections.forEach((section) => {
-      const found = (section.tasks || []).find((item) => item.id === editingTaskId);
-      if (found) {
-        task = found;
-        sectionId = section.id;
-      }
-    });
-    if (!task) return;
-    document.getElementById("task-dialog-title").textContent = "Edit task";
-    taskForm.elements.name.value = task.name || "";
-    taskForm.elements.startDate.value = task.startDate || "";
-    taskForm.elements.endDate.value = task.endDate || "";
-    taskForm.elements.status.value = task.status || "Upcoming";
-    populateTaskSections(sectionId);
-    openDialog(taskDialog);
+    openTaskEditor(editTaskButton.dataset.editTask);
   }
 
   if (deleteTaskButton) {
@@ -719,6 +872,11 @@ labels.addEventListener("click", async (event) => {
       );
     }
   }
+});
+
+grid.addEventListener("click", (event) => {
+  const taskBar = event.target.closest("[data-edit-task]");
+  if (taskBar) openTaskEditor(taskBar.dataset.editTask);
 });
 
 retryButton.addEventListener("click", loadProjectPlan);

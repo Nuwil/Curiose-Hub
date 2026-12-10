@@ -32,21 +32,40 @@
     <main class="project-plan-main">
       <section class="project-plan" aria-labelledby="project-plan-title">
         <header class="project-plan__header">
-          <div class="project-plan__header-dots" aria-hidden="true"><span></span><span></span></div>
-          <div>
+          <a class="project-plan__back" href="projects.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+            <span>Projects</span>
+          </a>
+          <div class="project-plan__identity">
             <span class="project-plan__eyebrow">PROJECT TIMELINE</span>
             <h1 id="project-plan-title">Project Plan</h1>
+            <div class="project-plan__meta">
+              <span class="project-plan__date-range" id="project-plan-date-range">Timeline dates</span>
+              <span class="project-plan__meta-divider" aria-hidden="true"></span>
+              <span class="project-plan__completion">
+                <span class="project-plan__completion-label" id="project-plan-progress-label">0 of 0 tasks complete</span>
+                <span class="project-plan__progress" id="project-plan-progress" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span></span>
+                </span>
+              </span>
+            </div>
           </div>
         </header>
 
         <div class="project-plan__toolbar">
-          <div>
-            <span id="project-plan-date-range">Timeline</span>
-          </div>
+          <nav class="project-plan__range-navigation" aria-label="Timeline date navigation">
+            <button type="button" class="project-plan__range-button" id="timeline-previous" aria-label="Previous range" title="Previous range">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="project-plan__range-today" id="timeline-today">Today</button>
+            <button type="button" class="project-plan__range-button" id="timeline-next" aria-label="Next range" title="Next range">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </nav>
           <div class="project-plan__actions">
-            <button type="button" id="project-plan-edit" class="project-plan__action project-plan__action--secondary">Project details</button>
-            <button type="button" id="project-section-add" class="project-plan__action project-plan__action--secondary">Add section</button>
             <button type="button" id="project-task-add" class="project-plan__action">Add task</button>
+            <button type="button" id="project-section-add" class="project-plan__action project-plan__action--secondary">Add section</button>
+            <button type="button" id="project-plan-edit" class="project-plan__action project-plan__action--secondary">Project details</button>
           </div>
         </div>
 
@@ -140,6 +159,10 @@
         <label>
           <span>Section</span>
           <select name="sectionId" id="task-section"></select>
+        </label>
+        <label>
+          <span>Assignee</span>
+          <input name="assignee" type="text" maxlength="80" placeholder="Unassigned" />
         </label>
         <label>
           <span>Start date</span>

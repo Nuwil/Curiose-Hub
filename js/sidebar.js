@@ -9,12 +9,6 @@ const NAV_GROUPS = [
         roles: [ROLES.ADMIN, ROLES.CLIENT],
       },
       {
-        href: "project-plan.html",
-        label: "Project Plan",
-        icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 9.5 3l5 2.5L20 3v15.5L14.5 21l-5-2.5L4 21z"/><path d="M9.5 3v15.5M14.5 5.5V21"/></svg>',
-        roles: [ROLES.ADMIN, ROLES.CLIENT],
-      },
-      {
         href: "projects.html",
         label: "Projects",
         icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5h17M5 20.5V6.5l7-3v17M12 9.5h7v11"/><path d="M8 8.5h.01M8 12h.01M8 15.5h.01M15.5 12.5h.01M15.5 16h.01"/></svg>',
