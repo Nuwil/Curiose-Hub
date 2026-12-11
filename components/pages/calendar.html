@@ -7,8 +7,8 @@
     <script src="../../js/theme.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../css/styles.css" />
+    <link rel="stylesheet" href="../css/calendar.css" />
     <script src="../../js/auth.js" defer></script>
     <script src="../../js/sidebar.js" defer></script>
     <script src="../../js/topbar.js" defer></script>
@@ -17,110 +17,103 @@
     <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
     <link rel="manifest" href="../../assets/site-light.webmanifest" />
-
   </head>
   <body>
     <div class="layout">
       <app-sidebar brand="Curiose"></app-sidebar>
       <app-topbar brand="Curiose"></app-topbar>
-      <main class="calendar-main">
-        <section class="calendar-app" aria-label="Calendar" data-api-base="http://127.0.0.1:8787">
-          <header class="calendar-toolbar">
-            <div class="calendar-toolbar__heading">
-              <span class="calendar-eyebrow">YOUR WORKSPACE</span>
+      <main id="main" class="calendar-main">
+        <div class="calendar-app" data-api-base="http://127.0.0.1:8787">
+          <header class="page-header">
+            <div class="page-header__copy">
               <h1>Calendar</h1>
+              <p>Meetings, reviews and milestones in one place. Synced with Zoho when connected.</p>
             </div>
-            <div class="calendar-toolbar__controls">
-              <button class="calendar-today" type="button" data-today>Today</button>
-              <div class="calendar-navigation" aria-label="Change month">
-                <button class="calendar-icon-button" type="button" data-previous aria-label="Previous month">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <button class="calendar-icon-button" type="button" data-next aria-label="Next month">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-              </div>
-              <h2 class="calendar-month-label" data-month-label aria-live="polite"></h2>
-              <button class="calendar-create" type="button" data-create>
-                <span aria-hidden="true">+</span> Create
-              </button>
-            </div>
+            <button class="btn btn--primary" type="button" data-create>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New Event
+            </button>
           </header>
 
-          <div class="calendar-workspace">
-            <aside class="calendar-rail" aria-label="Calendar tools">
-              <button class="calendar-rail-create" type="button" data-create>
-                <span aria-hidden="true">+</span> Create event
-              </button>
-              <section class="mini-calendar" aria-label="Mini calendar">
-                <div class="mini-calendar__heading">
-                  <h2 data-mini-label></h2>
-                  <div>
-                    <button class="calendar-icon-button calendar-icon-button--small" type="button" data-previous aria-label="Previous month">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                    </button>
-                    <button class="calendar-icon-button calendar-icon-button--small" type="button" data-next aria-label="Next month">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                    </button>
-                  </div>
+          <div class="calendar-layout">
+            <section class="card calendar-board" aria-labelledby="calendar-month-label">
+              <div class="calendar-board__toolbar">
+                <h2 id="calendar-month-label" class="calendar-board__month" data-month-label aria-live="polite"></h2>
+                <div class="calendar-board__nav">
+                  <button class="btn btn--secondary btn--sm" type="button" data-today>Today</button>
+                  <button class="icon-btn" type="button" data-previous aria-label="Previous month">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <button class="icon-btn" type="button" data-next aria-label="Next month">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
                 </div>
-                <div class="mini-calendar__grid" data-mini-grid></div>
-              </section>
-
-              <section class="calendar-sync" aria-label="Zoho Calendar connection">
-                <h2>Zoho Calendar</h2>
-                <p data-zoho-status role="status" aria-live="polite">Checking connection...</p>
-                <label class="event-form__field" data-calendar-select-wrap hidden>
-                  <span>Calendar</span>
-                  <select data-zoho-calendar></select>
-                </label>
-                <button class="calendar-today" type="button" data-zoho-connect>Connect Zoho</button>
-                <button class="calendar-today" type="button" data-zoho-disconnect hidden>Disconnect</button>
-              </section>
-
-              <!-- <div class="calendar-rail-note">
-                <span class="calendar-rail-note__sparkle" aria-hidden="true">✦</span>
-                <p><strong>A little more in sync.</strong><br />Your week, thoughtfully planned.</p>
-              </div> -->
-            </aside>
-
-            <div class="calendar-board">
-              <div class="calendar-weekdays" aria-hidden="true">
-                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
-                <span>Thu</span><span>Fri</span><span>Sat</span>
               </div>
-              <div class="calendar-month-grid" data-month-grid role="grid" aria-label="Month view"></div>
-            </div>
+              <div class="calendar-weekdays" aria-hidden="true" data-weekdays></div>
+              <div class="calendar-month-grid" data-month-grid
+                   aria-label="Days of the month. Use arrow keys to move between days, Page Up and Page Down to change month."></div>
+            </section>
+
+            <aside class="calendar-rail" aria-label="Day details and sync">
+              <section class="card agenda" aria-labelledby="agenda-title">
+                <header class="agenda__header">
+                  <p class="agenda__weekday" data-agenda-weekday></p>
+                  <h2 id="agenda-title" class="agenda__title" data-agenda-title></h2>
+                </header>
+                <div data-agenda-body aria-live="polite"></div>
+              </section>
+
+              <section class="card calendar-sync" aria-labelledby="calendar-sync-title">
+                <div class="calendar-sync__header">
+                  <h2 id="calendar-sync-title">Zoho Calendar</h2>
+                  <span class="calendar-sync__dot" data-zoho-dot aria-hidden="true"></span>
+                </div>
+                <p class="calendar-sync__status" data-zoho-status role="status" aria-live="polite">Checking connection…</p>
+                <label class="field" data-calendar-select-wrap hidden>
+                  <span class="field__label">Calendar</span>
+                  <select data-zoho-calendar name="zoho-calendar"></select>
+                </label>
+                <div class="calendar-sync__actions">
+                  <button class="btn btn--secondary btn--sm" type="button" data-zoho-connect>Connect Zoho</button>
+                  <button class="btn btn--ghost btn--sm" type="button" data-zoho-disconnect hidden>Disconnect</button>
+                </div>
+                <ul class="calendar-legend" aria-label="Event colours">
+                  <li><span class="calendar-legend__swatch calendar-legend__swatch--zoho" aria-hidden="true"></span>Zoho</li>
+                  <li><span class="calendar-legend__swatch calendar-legend__swatch--local" aria-hidden="true"></span>Saved on this device</li>
+                </ul>
+              </section>
+            </aside>
           </div>
-        </section>
+        </div>
       </main>
     </div>
 
     <dialog class="event-dialog" data-event-dialog aria-labelledby="event-dialog-title">
       <form class="event-form" data-event-form>
         <div class="event-form__header">
-          <h2 id="event-dialog-title">Create an event</h2>
-          <button class="calendar-icon-button" type="button" data-close-dialog aria-label="Close dialog">
+          <h2 id="event-dialog-title">New Event</h2>
+          <button class="icon-btn" type="button" data-close-dialog aria-label="Close dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
           </button>
         </div>
-        <label class="event-form__field">
-          <span>Event name</span>
-          <input name="title" type="text" placeholder="Give your event a name" maxlength="80" required />
+        <label class="field">
+          <span class="field__label">Event name</span>
+          <input name="title" type="text" placeholder="e.g. Brand review with the team…" maxlength="80" autocomplete="off" required />
         </label>
         <div class="event-form__row">
-          <label class="event-form__field">
-            <span>Date</span>
+          <label class="field">
+            <span class="field__label">Date</span>
             <input name="date" type="date" required />
           </label>
-          <label class="event-form__field">
-            <span>Time</span>
+          <label class="field">
+            <span class="field__label">Time</span>
             <input name="time" type="time" value="10:00" required />
           </label>
         </div>
+        <p class="event-form__hint" data-event-destination></p>
         <div class="event-form__actions">
-          <button class="calendar-today" type="button" data-close-dialog>Cancel</button>
-          <button class="calendar-create" type="submit">Save event</button>
+          <button class="btn btn--ghost" type="button" data-close-dialog>Cancel</button>
+          <button class="btn btn--primary" type="submit">Save Event</button>
         </div>
       </form>
     </dialog>

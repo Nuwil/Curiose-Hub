@@ -14,7 +14,7 @@
     --lavender: #B8A5FF;
     --sky: #8DDDF2;
     --ink: #17231D;
-    --gray: #737D74;
+    --gray: #5E6860; /* 5.5:1 on cream (was #737D74, 4.1:1) */
     --white: #FFFFFF;
     --border: #E9E7DF;
 
@@ -150,7 +150,7 @@ img {
     max-width: 50%;
 
     color: var(--gray);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.5px;
     text-align: right;
@@ -203,7 +203,7 @@ img {
     margin-bottom: 27px;
 
     color: var(--emerald);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.8px;
 }
@@ -322,7 +322,7 @@ img {
     border-top: 1px solid rgba(23, 35, 29, 0.12);
 
     color: var(--gray);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.1px;
 }
@@ -389,7 +389,7 @@ img {
     margin-bottom: 11px;
 
     color: var(--emerald);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.8px;
 }
@@ -504,7 +504,7 @@ img {
     border: none;
 
     color: var(--emerald);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 
     transition: color 0.2s ease;
@@ -534,13 +534,15 @@ img {
 
     transform: translateY(-50%);
 
-    padding: 5px 0;
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 6px;
 
     background: transparent;
     border: none;
 
     color: var(--emerald);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.8px;
 }
@@ -560,7 +562,7 @@ img {
     margin-top: 19px;
 
     color: var(--gray);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
 
     cursor: pointer;
@@ -624,7 +626,7 @@ img {
     min-height: 0;
     margin-top: 12px;
     color: var(--coral);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
 }
 
@@ -644,7 +646,7 @@ img {
     border-top: 1px solid var(--border);
 
     color: var(--gray);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.7;
 }
 
@@ -665,7 +667,7 @@ img {
     text-align: center;
 
     color: var(--gray);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.8;
 }
 
@@ -701,7 +703,7 @@ img {
     border-top: 1px solid rgba(23, 35, 29, 0.09);
 
     color: var(--gray);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.1px;
 }
@@ -801,7 +803,7 @@ img {
 
     .eyebrow {
         margin-bottom: 20px;
-        font-size: 9px;
+        font-size: 12px;
     }
 
     .welcome-panel h1 {
@@ -832,7 +834,7 @@ img {
     .welcome-footer {
         max-width: 100%;
         margin-top: 10px;
-        font-size: 8px;
+        font-size: 12px;
     }
 
     .signin-panel {
@@ -855,7 +857,7 @@ img {
 
     .hub-bottom {
         min-height: 65px;
-        font-size: 8px;
+        font-size: 12px;
         letter-spacing: 0.6px;
     }
 
@@ -890,7 +892,7 @@ img {
     }
 
     .welcome-footer {
-        font-size: 7px;
+        font-size: 12px;
         letter-spacing: 0.5px;
     }
 
@@ -1008,7 +1010,7 @@ img {
 }
 
 .support-chat-header span {
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.85;
 }
 
@@ -1039,7 +1041,7 @@ img {
 .support-chat-time {
     display: block;
     margin-bottom: 8px;
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 1px;
     color: #737D74;
 }
@@ -1104,7 +1106,7 @@ img {
 .support-chat-footer {
     padding: 8px;
     text-align: center;
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 1px;
     color: #737D74;
     background: white;

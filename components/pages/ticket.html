@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket</title>
+    <title>Tickets | Curiose</title>
     <script src="../../js/theme.js"></script>
     <link rel="stylesheet" href="../css/styles.css">
     <script src="../../js/auth.js" defer></script>
@@ -29,31 +29,30 @@
     <div class="layout">
         <app-sidebar brand="Curiose"></app-sidebar>
         <app-topbar brand="Curiose"></app-topbar>
-        <main class="tickets-main">
+        <main id="main" class="tickets-main">
             <section class="tickets-page" aria-labelledby="tickets-title">
                 <header class="tickets-heading">
                     <div>
-                        <span class="tickets-heading__eyebrow">SUPPORT CENTER</span>
                         <h1 id="tickets-title">Tickets</h1>
-                        <p>Here are the things happening in your support.</p>
+                        <p>Track client support requests from first message to resolution.</p>
                     </div>
                 </header>
                 <div class="ticket-stats" aria-label="Ticket summary">
                     <article class="ticket-stat">
-                        <span>Open Tickets</span>
-                        <strong id="stat-open">20</strong>
+                        <span>Open</span>
+                        <strong id="stat-open" class="tabular">0</strong>
                     </article>
                     <article class="ticket-stat">
-                        <span>Waiting reply</span>
-                        <strong id="stat-waiting">24</strong>
+                        <span>Waiting on reply</span>
+                        <strong id="stat-waiting" class="tabular">0</strong>
                     </article>
                     <article class="ticket-stat">
-                        <span>Active Tickets</span>
-                        <strong id="stat-active">29</strong>
+                        <span>In progress</span>
+                        <strong id="stat-active" class="tabular">0</strong>
                     </article>
                     <article class="ticket-stat">
-                        <span>Resolved Tickets</span>
-                        <strong id="stat-resolved">05</strong>
+                        <span>Resolved</span>
+                        <strong id="stat-resolved" class="tabular">0</strong>
                     </article>
                 </div>
                 <form class="ticket-filters" id="ticket-filters">
@@ -81,26 +80,21 @@
                         <span>Product</span>
                         <select id="filter-product" name="product">
                             <option value="all">All</option>
-                            <option value="Winter Jackets">Winter Jackets</option>
-                            <option value="Ski Shoes">Ski Shoes</option>
-                            <option value="Warm Gloves">Warm Gloves</option>
-                            <option value="Hiking Shoes">Hiking Shoes</option>
                         </select>
                     </label>
                     <label>
                         <span>Assignee</span>
                         <select id="filter-assignee" name="assignee">
                             <option value="all">All</option>
-                            <option value="David">David</option>
                         </select>
                     </label>
                     <label>
                         <span>Creation Date</span>
-                        <input id="filter-date" name="date" type="date" value="2023-02-23" />
+                        <input id="filter-date" name="date" type="date" />
                     </label>
-                    <button class="ticket-reset" type="reset">Reset Filters</button>
+                    <button class="btn btn--secondary ticket-reset" type="reset">Reset Filters</button>
                 </form>
-                <section class="ticket-table-card" aria-label="Ticket list">
+                <section class="ticket-table-card" aria-label="Ticket list" tabindex="0">
                     <div class="ticket-table-head" aria-hidden="true">
                         <span>Title</span>
                         <span>Status</span>
@@ -111,44 +105,15 @@
                     </div>
                     <div class="ticket-list" id="ticket-list">
                     </div>
-                    <p class="ticket-empty" id="ticket-empty" hidden>No tickets match these filters.</p>
+                    <div class="empty-panel ticket-empty" id="ticket-empty" hidden>
+                        <img src="../../assets/mascot-coral-sm.png" alt="" width="96" height="88" loading="lazy">
+                        <h3>No tickets yet</h3>
+                        <p>When clients send support requests, they'll appear here.</p>
+                    </div>
                 </section>
             </section>
         </main>
     </div>
-    <script>
-        const filterForm = document.queryElementById("ticket-filters");
-        const ticketRows = [...document.querySelectorAll(".ticket-row")];
-        const ticketEmpty = document.getElementById("ticket-empty");
-
-        function applyTicketFilters() {
-            const status = document.getElementById("filter-status").value;
-            const priority = document.getElementById("filter-priority").value;
-            const product = document.getElementById("filter-product").value;
-            const assignee = document.getElementById("filter-assignee").value;
-            let visibleCount = 0;
-
-            ticketRows.forEach((row) => {
-                const matches =
-                    (status === "all" || row.dataset.status === status) &&
-                    (priority === "all" || row.dataset.priority === priority) &&
-                    (product === "all" || row.dataset.product === product) &&
-                    (assignee === "all" || row.dataset.assignee === assignee);
-                row.hidden = !matches;
-                if (matches) visibleCount += 1;
-            });
-
-            ticketEmpty.hidden = visibleCount !== 0;
-        }
-
-        filterForm.addEventListener("change", applyTicketFilters);
-        filterForm.addEventListener("reset", () => {
-            window.requestAnimationFrame(() => {
-                document.getElementById("filter-date").value = "";
-                applyTicketFilters();
-            });
-        });
-    </script>
 </body>
 
 </html>

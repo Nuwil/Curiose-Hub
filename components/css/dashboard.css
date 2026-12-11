@@ -1,0 +1,472 @@
+/* ==================================================
+   DASHBOARD
+   Hero (greeting + mascots) → stat strip → projects & deadlines | this week.
+   Uses only tokens from theme.css.
+================================================== */
+
+.dashboard-main {
+    display: grid;
+    gap: var(--space-6);
+}
+
+/* ---------- Hero ---------- */
+.dash-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+    overflow: hidden;
+    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-8);
+    border-radius: var(--radius-xl);
+}
+
+/* Soft brand wash behind the illustration, echoing the sign-in page */
+.dash-hero::after {
+    position: absolute;
+    z-index: 0;
+    top: -40%;
+    right: -6%;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand-lime) 28%, transparent) 0%, transparent 68%);
+    content: "";
+    pointer-events: none;
+}
+
+.dash-hero__copy,
+.dash-hero__art {
+    position: relative;
+    z-index: 1;
+}
+
+.dash-hero__date {
+    margin: 0 0 var(--space-2);
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.dash-hero h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+}
+
+.dash-hero__summary {
+    max-width: 52ch;
+    margin: var(--space-3) 0 0;
+    color: var(--muted);
+    font-size: var(--text-md);
+}
+
+.dash-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.dash-hero__art {
+    width: clamp(200px, 22vw, 300px);
+    height: auto;
+    margin: calc(var(--space-6) * -1) 0;
+}
+
+:root[data-theme="dark"] .dash-hero::after {
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand-lime) 9%, transparent) 0%, transparent 65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dash-hero__art {
+        animation: mascot-float 6s ease-in-out infinite;
+    }
+
+    .dash-hero__copy > * {
+        animation: rise-in 420ms var(--ease-out) both;
+    }
+
+    .dash-hero__copy > :nth-child(2) { animation-delay: 60ms; }
+    .dash-hero__copy > :nth-child(3) { animation-delay: 120ms; }
+    .dash-hero__copy > :nth-child(4) { animation-delay: 180ms; }
+}
+
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+/* ---------- Stat strip: one surface, four readings ---------- */
+.dash-stats__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+}
+
+.dash-stat {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-5) var(--space-6);
+}
+
+.dash-stat + .dash-stat {
+    border-left: 1px solid var(--border);
+}
+
+.dash-stat dt {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.dash-stat dd {
+    margin: 0;
+}
+
+.dash-stat__value {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.dash-stat__note {
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.dash-stat__note.is-danger {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* ---------- Grid ---------- */
+.dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+}
+
+.dash-grid__main {
+    display: grid;
+    gap: var(--space-6);
+}
+
+.dash-panel__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6) var(--space-4);
+}
+
+.dash-panel__header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+
+.dash-panel__header p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.dash-panel__header .btn {
+    margin: -4px -8px 0 0;
+}
+
+/* ---------- Projects ---------- */
+.dash-projects,
+.dash-deadlines,
+.dash-events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 180px;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--border);
+}
+
+.dash-project__main {
+    min-width: 0;
+}
+
+.dash-project__name {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-base);
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-project__name:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.dash-project__meta {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.is-danger {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.dash-project__progress {
+    display: grid;
+    gap: 6px;
+}
+
+.progress {
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.dash-project__progress-label {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Deadlines ---------- */
+.dash-deadline {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-6);
+    border-top: 1px solid var(--border);
+}
+
+.dash-deadline__date {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    line-height: 1.05;
+}
+
+.dash-deadline__date span {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.dash-deadline__date strong {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+}
+
+.dash-deadline__main {
+    min-width: 0;
+}
+
+.dash-deadline__task {
+    color: var(--text);
+    font-size: var(--text-base);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dash-deadline__task:hover {
+    color: var(--accent);
+}
+
+.dash-deadline__main p {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-deadline__when {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.dash-deadline.is-overdue .dash-deadline__date {
+    background: var(--danger-soft);
+}
+
+.dash-deadline.is-overdue .dash-deadline__date :is(span, strong),
+.dash-deadline.is-overdue .dash-deadline__when {
+    color: var(--danger);
+}
+
+/* ---------- This week ---------- */
+.dash-schedule {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-6));
+    padding-bottom: var(--space-3);
+}
+
+.dash-day {
+    padding: var(--space-3) var(--space-6);
+    border-top: 1px solid var(--border);
+}
+
+.dash-day__label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 var(--space-2);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.dash-day__label span {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+}
+
+.dash-events {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.dash-event {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: 6px 0 6px var(--space-3);
+    border-left: 3px solid var(--accent);
+    font-size: var(--text-sm);
+}
+
+.dash-event--local {
+    border-left-color: var(--brand-lavender);
+}
+
+.dash-event time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-event span {
+    min-width: 0;
+    color: var(--text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.dash-panel .empty-panel {
+    padding: var(--space-2) var(--space-6) var(--space-8);
+}
+
+.dash-panel .empty-panel img {
+    width: 80px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+    .dash-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dash-schedule {
+        position: static;
+    }
+}
+
+@media (max-width: 860px) {
+    .dash-stats__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-stat:nth-child(3) {
+        border-left: 0;
+    }
+
+    .dash-stat:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+    }
+
+    .dash-project {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-2) var(--space-4);
+    }
+
+    .dash-project__progress {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 720px) {
+    .dash-hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-6) var(--space-5);
+    }
+
+    .dash-hero__art {
+        display: none;
+    }
+
+    .dash-hero__actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .dash-stat {
+        padding: var(--space-4);
+    }
+
+    .dash-panel__header,
+    .dash-project,
+    .dash-deadline,
+    .dash-day {
+        padding-right: var(--space-4);
+        padding-left: var(--space-4);
+    }
+
+    .dash-deadline {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    .dash-deadline__when {
+        grid-column: 2;
+        font-size: var(--text-xs);
+    }
+}

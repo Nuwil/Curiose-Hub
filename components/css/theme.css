@@ -1,72 +1,189 @@
-/* CURIOSE theme tokens: automatic light/dark mode */
+/* ==================================================
+   CURIOSE DESIGN TOKENS: the single source of truth.
+   Imported by styles.css; pages never define their own palette.
+   Light/dark is set on <html data-theme> by js/theme.js.
+   Every text/background pair below meets WCAG AA (4.5:1).
+================================================== */
+
 :root {
-  color-scheme: light dark;
+    /* ---- Brand primitives (from UI-Standard + the sign-in page) ---- */
+    --brand-emerald: #087B52;
+    --brand-emerald-deep: #066743;
+    --brand-forest: #17231D;
+    --brand-cream: #FFF9F0;
+    --brand-lime: #D8F36A;
+    --brand-coral: #FF725E;
+    --brand-lavender: #B8A5FF;
+    --brand-sky: #8DDDF2;
 
-  /* Brand accents */
-  --curiose-lime: #D9F52A;
-  --curiose-lavender: #B88AEF;
-  --curiose-coral: #FF7466;
-  --curiose-deep-green: #174C43;
+    /* ---- Typography ---- */
+    --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Light mode */
-  --page-bg: #F7F7F2;
-  --surface: #FFFFFF;
-  --surface-muted: #ECEDE7;
-  --text-primary: #202326;
-  --text-secondary: #626A65;
-  --border-color: #D9DDD5;
-  --button-text: #202326;
+    /* Type scale: 12 / 13 / 14 / 16 / 20 / 28 / 40. Nothing renders below 12px. */
+    --text-xs: .75rem;
+    --text-sm: .8125rem;
+    --text-base: .875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-2xl: 2.5rem;
+    --title-size: clamp(1.5rem, 1.1rem + 1.2vw, 1.75rem); /* every page H1 */
+
+    /* ---- Shape (UI-Standard: 12 controls, 16 cards, 24 feature) ---- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 999px;
+
+    /* ---- Spacing (4px grid) ---- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+
+    /* ---- Motion (UI-Standard: 200–250ms ease-out) ---- */
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --duration: 200ms;
+
+    /* ---- Layout ---- */
+    --sidebar-width: 256px;
+    --topbar-height: 68px;
+    --content-max: 1240px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page-bg: #202326;
-    --surface: #292D30;
-    --surface-muted: #343A3D;
-    --text-primary: #FFF3E3;
-    --text-secondary: #B9BDB8;
-    --border-color: #454C4D;
-    --button-text: #202326;
-  }
-}
-
-/* Apply tokens */
-html, body {
-  background: var(--page-bg);
-  color: var(--text-primary);
-}
-
-.card, .panel, .modal {
-  background: var(--surface);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.button-primary {
-  background: var(--curiose-lime);
-  color: var(--button-text);
-}
-
-
-/* Optional manual override: add data-theme="light" or data-theme="dark" to <html> */
+/* ---------- Light (default) ---------- */
+:root,
 :root[data-theme="light"] {
-  color-scheme: light;
-  --page-bg: #F7F7F2;
-  --surface: #FFFFFF;
-  --surface-muted: #ECEDE7;
-  --text-primary: #202326;
-  --text-secondary: #626A65;
-  --border-color: #D9DDD5;
-  --button-text: #202326;
+    color-scheme: light;
+
+    --bg: var(--brand-cream);
+    --surface: #FFFFFF;
+    --surface-2: #FAF6EE;          /* table heads, subtle fills */
+    --hover: #F4F0E6;
+    --text: var(--brand-forest);
+    --muted: #5A655E;              /* 5.8:1 on cream */
+    --subtle: #6B756E;             /* placeholders, tertiary */
+    --border: #DFE5DD;             /* UI-Standard light border */
+    --border-strong: #C9D3C6;
+
+    --accent: var(--brand-emerald);        /* links, icons, active text */
+    --accent-soft: #E4F2EA;
+    --accent-on-soft: #06603F;
+    --primary: var(--brand-emerald);       /* primary button fill */
+    --primary-hover: var(--brand-emerald-deep);
+    --on-primary: #FFFFFF;
+
+    --highlight: var(--brand-lime);        /* today, selection, new */
+    --on-highlight: var(--brand-forest);
+
+    --danger: #B3261E;
+    --danger-soft: #FCEBE8;
+    --warning: #8A5A00;
+    --warning-soft: #FFF3D6;
+    --info: #5B3FC4;
+    --info-soft: #EFEAFF;
+    --sky-text: #0B5E73;
+    --sky-soft: #E3F6FB;
+
+    --focus-ring: var(--brand-emerald);
+    --shadow-sm: 0 1px 2px rgb(23 35 29 / 6%);
+    --shadow-md: 0 1px 2px rgb(23 35 29 / 5%), 0 8px 24px rgb(23 35 29 / 6%);
+    --shadow-lg: 0 24px 64px rgb(23 35 29 / 16%);
+    --scrim: rgb(23 35 29 / 40%);
 }
 
+/* ---------- Dark: deep forest, not neutral grey ---------- */
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --page-bg: #202326;
-  --surface: #292D30;
-  --surface-muted: #343A3D;
-  --text-primary: #FFF3E3;
-  --text-secondary: #B9BDB8;
-  --border-color: #454C4D;
-  --button-text: #202326;
+    color-scheme: dark;
+
+    --bg: #0E1411;
+    --surface: #151C18;
+    --surface-2: #1B241F;
+    --hover: #212B25;
+    --text: #EEF2EC;
+    --muted: #A3AFA7;
+    --subtle: #8B978F;
+    --border: #2A3730;
+    --border-strong: #3A4B42;
+
+    --accent: #5CCF95;
+    --accent-soft: #1A3327;
+    --accent-on-soft: #7BDCAB;
+    --primary: var(--brand-emerald);
+    --primary-hover: var(--brand-emerald-deep);
+    --on-primary: #FFFFFF;
+
+    --highlight: var(--brand-lime);
+    --on-highlight: var(--brand-forest);
+
+    --danger: #FF8A7A;
+    --danger-soft: #3A1E1A;
+    --warning: #F2C14E;
+    --warning-soft: #2A2414;
+    --info: #C9BBFF;
+    --info-soft: #1F1C33;
+    --sky-text: #8DDDF2;
+    --sky-soft: #13262B;
+
+    --focus-ring: var(--brand-lime);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow-md: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+    --shadow-lg: 0 24px 64px rgb(0 0 0 / 50%);
+    --scrim: rgb(0 0 0 / 60%);
+}
+
+/* ---------- Legacy aliases: older page CSS still uses these names ----------
+   Primitives (--white, --ink, --green…) stay fixed brand colours on purpose;
+   use the semantic tokens above for anything that should follow the theme. */
+:root {
+    --cream: var(--brand-cream);
+    --white: #FFFFFF;
+    --ink: var(--brand-forest);
+    --gray: #737D74;
+    --line: rgba(23, 35, 29, .15);
+    --green: var(--brand-emerald);
+    --lime: var(--brand-lime);
+    --coral: var(--brand-coral);
+    --lavender: var(--brand-lavender);
+    --blue: var(--brand-sky);
+    --heading: var(--font-display);
+    --body: var(--font-body);
+    --heading-font: var(--font-display);
+    --body-font: var(--font-body);
+    --link: var(--muted);
+    --active-bg: var(--accent-soft);
+    --active-text: var(--accent-on-soft);
+    --active-hover: var(--accent-soft);
+    --focus: var(--focus-ring);
+    --calendar-border: var(--border);
+    --announcement-border: var(--border);
+    --page-padding: 7%;
+}
+
+/* ---------- Settings page: frozen at its previous tokens ----------
+   The Settings page was intentionally left as-is. Delete this block to
+   let it adopt the shared system above. */
+.settings {
+    --surface: #FFFFFF;
+    --text: #17231D;
+    --muted: #737D74;
+    --border: rgba(23, 35, 29, .15);
+    --line: rgba(23, 35, 29, .15);
+    --hover: #F3F4F2;
+    --accent: #087B52;
+}
+
+:root[data-theme="dark"] .settings {
+    --surface: #171D19;
+    --text: #E8EDE9;
+    --muted: #97A19A;
+    --border: rgba(232, 237, 233, .12);
+    --hover: #222A25;
+    --accent: #4CC38A;
 }

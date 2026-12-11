@@ -21,8 +21,19 @@ const Theme = {
     return choice === "system" ? (this.media.matches ? "dark" : "light") : choice;
   },
 
+  // Browser UI (mobile address bar, PWA title bar) matches the page background.
+  THEME_COLORS: { light: "#FFF9F0", dark: "#0E1411" },
+
   apply() {
-    document.documentElement.dataset.theme = this.resolved();
+    const theme = this.resolved();
+    document.documentElement.dataset.theme = theme;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.append(meta);
+    }
+    meta.content = this.THEME_COLORS[theme];
   },
 };
 
