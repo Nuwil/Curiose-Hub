@@ -32,48 +32,77 @@
                     <p class="dash-hero__date" data-dash-date></p>
                     <h1 id="dash-greeting" data-dash-greeting>Welcome back</h1>
                     <p class="dash-hero__summary" data-dash-summary>Loading your workspace…</p>
-                    <div class="dash-hero__actions" data-dash-actions></div>
+                    <div class="dash-hero__actions">
+                        <div class="menu" data-quick-actions>
+                            <button type="button" class="btn btn--primary" id="quick-actions-button"
+                                    aria-haspopup="menu" aria-expanded="false" aria-controls="quick-actions-menu">
+                                Quick Actions
+                                <svg class="menu__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <ul class="menu__list" id="quick-actions-menu" role="menu" aria-labelledby="quick-actions-button" hidden data-quick-actions-list></ul>
+                        </div>
+                        <a class="btn btn--secondary" href="calendar.html">Open Calendar</a>
+                    </div>
                 </div>
                 <img class="dash-hero__art" src="../../assets/mascot-hero-sm.png" alt="" width="320" height="213" fetchpriority="high">
             </section>
 
-            <section class="dash-stats card" aria-label="At a glance">
-                <dl class="dash-stats__list" data-dash-stats></dl>
+            <section aria-label="At a glance">
+                <ul class="dash-stats__list" role="list" data-dash-stats></ul>
             </section>
 
             <div class="dash-grid">
-                <div class="dash-grid__main">
-                    <section class="dash-panel card" aria-labelledby="dash-projects-title">
-                        <header class="dash-panel__header">
-                            <div>
-                                <h2 id="dash-projects-title">Active Projects</h2>
-                                <p data-dash-projects-caption>Progress is based on completed timeline tasks.</p>
-                            </div>
-                            <a class="btn btn--ghost btn--sm" href="projects.html" data-dash-projects-link>View All</a>
-                        </header>
-                        <div data-dash-projects></div>
-                    </section>
+                <section class="dash-panel card dash-panel--wide" aria-labelledby="dash-projects-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-projects-title">Active Projects</h2>
+                            <p data-dash-projects-caption>Progress counts completed timeline tasks.</p>
+                        </div>
+                        <a class="dash-panel__link" href="projects.html" data-dash-projects-link>View all</a>
+                    </header>
+                    <div data-dash-projects></div>
+                </section>
 
-                    <section class="dash-panel card" aria-labelledby="dash-deadlines-title">
-                        <header class="dash-panel__header">
-                            <div>
-                                <h2 id="dash-deadlines-title">Upcoming Deadlines</h2>
-                                <p>Open tasks due in the next 14 days, plus anything overdue.</p>
-                            </div>
-                        </header>
-                        <div data-dash-deadlines></div>
-                    </section>
-                </div>
-
-                <section class="dash-panel card dash-schedule" aria-labelledby="dash-schedule-title">
+                <section class="dash-panel card" aria-labelledby="dash-schedule-title">
                     <header class="dash-panel__header">
                         <div>
                             <h2 id="dash-schedule-title">This Week</h2>
                             <p data-dash-schedule-caption>Your next 7 days.</p>
                         </div>
-                        <a class="btn btn--ghost btn--sm" href="calendar.html">Open Calendar</a>
+                        <a class="dash-panel__link" href="calendar.html">Calendar</a>
                     </header>
                     <div data-dash-schedule></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-deadlines-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-deadlines-title">Upcoming Deadlines</h2>
+                            <p>Due in the next 14 days, plus anything overdue.</p>
+                        </div>
+                    </header>
+                    <div data-dash-deadlines></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-approvals-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-approvals-title">Pending Approvals <span class="dash-count" data-dash-approvals-count hidden></span></h2>
+                            <p data-dash-approvals-caption>Deliverables waiting for a decision.</p>
+                        </div>
+                    </header>
+                    <div data-dash-approvals></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-team-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-team-title" data-dash-team-title>Team</h2>
+                            <p data-dash-team-caption>People working in this workspace.</p>
+                        </div>
+                        <a class="dash-panel__link" href="user-management.html" data-dash-team-link>Manage</a>
+                    </header>
+                    <div data-dash-team></div>
                 </section>
             </div>
         </main>
