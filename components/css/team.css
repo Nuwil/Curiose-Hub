@@ -1,0 +1,525 @@
+/* ==================================================
+   MY TEAM (client portal). Builds on client-projects.css (+ the
+   drawer from files.css). Prefix: tm-
+================================================== */
+
+.tm-views {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tm-view-wrap {
+    min-width: 0;
+}
+
+.tm-body {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-5);
+}
+
+.tm-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-3) !important;
+    font-size: var(--text-md) !important;
+    font-weight: 600;
+}
+
+.tm-section .cp-muted {
+    font-family: var(--font-body);
+    font-weight: 400;
+}
+
+.tm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Person card ---------- */
+.tm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out);
+}
+
+.tm-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+}
+
+.tm-card.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tm-card--featured {
+    border-radius: var(--radius-xl);
+    background:
+        radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--brand-lime) 22%, transparent), transparent 60%),
+        var(--surface);
+}
+
+:root[data-theme="dark"] .tm-card--featured {
+    background:
+        radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--brand-lime) 8%, transparent), transparent 60%),
+        var(--surface);
+}
+
+.tm-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.tm-card__id {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* Name button covers the card so the whole card opens the profile */
+.tm-card__name {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tm-card__name::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+}
+
+.tm-card:hover .tm-card__name {
+    color: var(--accent);
+}
+
+.tm-card__role {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tm-card__bio,
+.tm-card__resp {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    min-height: calc(3 * 1.55em);
+}
+
+.tm-card__resp strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tm-card__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;      /* pinned to the bottom: footers line up across a row */
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+}
+
+.tm-card__actions .btn--ghost {
+    margin-left: auto;
+}
+
+/* Avatars with presence */
+.tm-avatar {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 auto;
+}
+
+.tm-avatar .cp-avatar,
+.tm-avatar img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: var(--text-md);
+    object-fit: cover;
+}
+
+.tm-avatar--md .cp-avatar,
+.tm-avatar--md img {
+    width: 48px;
+    height: 48px;
+    font-size: var(--text-base);
+}
+
+.tm-avatar--xl .cp-avatar,
+.tm-avatar--xl img {
+    width: 64px;
+    height: 64px;
+    font-size: var(--text-lg);
+}
+
+.tm-presence {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 14px;
+    height: 14px;
+    border: 2.5px solid var(--surface);
+    border-radius: 50%;
+    background: var(--subtle);
+}
+
+.tm-presence--online { background: var(--accent); }
+.tm-presence--away { background: var(--warning); }
+
+.tm-avail {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-size: var(--text-xs);
+}
+
+.tm-avail i {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--subtle);
+}
+
+.tm-local {
+    flex-basis: 100%;
+    padding-left: 13px;
+}
+
+.tm-avail--online i { background: var(--accent); }
+.tm-avail--away i { background: var(--warning); }
+.tm-avail--away { color: var(--warning); font-weight: 600; }
+
+/* Chips */
+.tm-skills,
+.tm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tm-card .tm-skills {
+    flex-wrap: wrap;
+    max-height: 26px;
+    overflow: hidden;
+}
+
+.tm-skills li {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 3px 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.tm-skills__more {
+    color: var(--muted) !important;
+}
+
+.tm-card .tm-chips {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.tm-chip {
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 2px 10px 2px 3px;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.tm-chip .cp-thumb--xs {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 8px;
+}
+
+.tm-chip__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tm-chip .cp-thumb--xs {
+    flex: 0 0 auto;
+}
+
+.tm-chip--more {
+    padding: 2px 10px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    box-shadow: none;
+    cursor: help;
+}
+
+.tm-chip--lead {
+    background: var(--accent-soft);
+    color: var(--accent-on-soft);
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* ---------- Support strip ---------- */
+.tm-support {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background:
+        radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--brand-lavender) 22%, transparent), transparent 60%),
+        var(--surface);
+}
+
+.tm-support__copy {
+    display: grid;
+    flex: 1 1 320px;
+    gap: var(--space-1);
+}
+
+.tm-support h2 {
+    font-size: var(--text-md) !important;
+    font-weight: 600;
+}
+
+.tm-support p {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.tm-support p strong {
+    color: var(--text);
+}
+
+/* ---------- Profile drawer ---------- */
+.tm-drawer__head {
+    align-items: center;
+}
+
+.tm-drawer__id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.tm-drawer__id p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.tm-drawer__id h2 {
+    font-size: var(--text-lg) !important;
+}
+
+.tm-status {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    font-size: var(--text-sm);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.tm-status .tm-avail {
+    font-size: var(--text-sm);
+}
+
+.tm-status .cp-muted {
+    font-size: var(--text-xs);
+}
+
+.tm-status__note {
+    margin: var(--space-1) 0 0;
+    color: var(--text);
+    font-size: var(--text-sm);
+}
+
+.tm-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.tm-contact:empty {
+    display: none;
+}
+
+.tm-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.tm-hint svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.tm-block {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.tm-bio {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+}
+
+.tm-projects,
+.tm-tasks {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tm-projects li,
+.tm-tasks li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+}
+
+.tm-projects li > span:nth-child(2),
+.tm-tasks li > span:nth-child(2) {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tm-projects .cp-muted,
+.tm-tasks .cp-muted {
+    font-size: var(--text-xs);
+}
+
+.tm-projects a,
+.tm-tasks a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tm-projects a:hover,
+.tm-tasks a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tm-drawer .cp-shortcuts a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Wide screens: make room for the profile instead of covering the cards */
+@media (min-width: 1280px) {
+    .cp-page.has-drawer > :is(.tm-surface, .tm-support, .page-header) {
+        margin-right: 384px;
+    }
+
+    .cp-page.has-drawer .tm-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .tm-body {
+        padding: var(--space-4);
+    }
+
+    .tm-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tm-views {
+        flex-wrap: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-card:hover {
+        transform: none;
+    }
+}

@@ -1271,19 +1271,34 @@
     margin-top: var(--space-3);
 }
 
-/* Stage tracker */
+/* Stage tracker
+   Connectors sit behind the dots (z-index) and stop 4px short of each dot, so a line
+   never crosses a marker. The block is a size container: when it's narrow (phones,
+   or many stages in a slim column) the tracker turns vertical. */
+.cp-stage-block {
+    container-type: inline-size;
+}
+
+.cp-stages__caption {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
 .cp-stages {
+    --dot: 26px;
+    --gap: 4px;
     display: grid;
-    grid-template-columns: repeat(var(--steps), minmax(84px, 1fr));
-    overflow-x: auto;
-    margin: var(--space-2) 0 0;
-    padding: 0 0 var(--space-1);
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    margin: var(--space-3) 0 var(--space-1);
+    padding: 0;
     list-style: none;
 }
 
 .cp-stage {
     position: relative;
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: var(--space-2);
     padding: 0 var(--space-1);
@@ -1295,12 +1310,12 @@
 .cp-stage::before {
     position: absolute;
     z-index: 0;
-    top: 11px;
-    right: calc(50% + 16px);
-    left: calc(-50% + 16px);
-    height: 2px;
-    border-radius: 2px;
-    background: var(--border-strong);
+    top: calc(var(--dot) / 2 - 1.5px);
+    right: calc(50% + var(--dot) / 2 + var(--gap));
+    left: calc(-50% + var(--dot) / 2 + var(--gap));
+    height: 3px;
+    border-radius: 3px;
+    background: var(--border);
     content: "";
 }
 
@@ -1315,10 +1330,10 @@
 
 .cp-stage__dot {
     position: relative;
-    z-index: 1; /* always above the connector lines */
+    z-index: 1;
     display: grid;
-    width: 24px;
-    height: 24px;
+    width: var(--dot);
+    height: var(--dot);
     place-items: center;
     border: 2px solid var(--border-strong);
     border-radius: 50%;
@@ -1329,7 +1344,7 @@
 .cp-stage__dot svg {
     width: 14px;
     height: 14px;
-    stroke-width: 2.6;
+    stroke-width: 3;
 }
 
 .cp-stage--done .cp-stage__dot {
@@ -1340,18 +1355,97 @@
 .cp-stage--current .cp-stage__dot {
     border-color: var(--accent);
     background: var(--highlight);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.cp-stage--current .cp-stage__dot::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-forest);
+    content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cp-stage--current .cp-stage__dot {
+        animation: cp-halo 2.4s var(--ease-out) infinite;
+    }
+}
+
+@keyframes cp-halo {
+    0%, 100% { box-shadow: 0 0 0 5px var(--accent-soft); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-soft) 40%, transparent); }
 }
 
 .cp-stage__label {
+    max-width: 14ch;
     color: var(--muted);
     font-size: var(--text-xs);
-    line-height: 1.3;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.cp-stage--done .cp-stage__label {
+    color: var(--text);
 }
 
 .cp-stage--current .cp-stage__label {
     color: var(--text);
     font-weight: 600;
+}
+
+.cp-stage__now {
+    display: none;
+}
+
+@container (max-width: 560px) {
+    .cp-stages {
+        --dot: 24px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: var(--space-2);
+    }
+
+    .cp-stage {
+        grid-template-columns: var(--dot) minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
+        justify-items: start;
+        gap: var(--space-3);
+        min-height: 44px;
+        padding: 0;
+        text-align: left;
+    }
+
+    /* Vertical connector: previous dot's bottom edge to this dot's top edge */
+    .cp-stage::before {
+        top: calc(-50% + var(--dot) / 2 + var(--gap));
+        right: auto;
+        bottom: calc(50% + var(--dot) / 2 + var(--gap));
+        left: calc(var(--dot) / 2 - 1.5px);
+        width: 3px;
+        height: auto;
+    }
+
+    .cp-stage__label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        max-width: none;
+        font-size: var(--text-sm);
+    }
+
+    .cp-stage__now {
+        display: inline-flex;
+        align-items: center;
+        min-height: 20px;
+        padding: 0 8px;
+        border-radius: var(--radius-full);
+        background: var(--highlight);
+        color: var(--on-highlight);
+        font-size: var(--text-xs);
+        font-weight: 600;
+    }
 }
 
 /* Overview grid */
@@ -1499,6 +1593,8 @@
 }
 
 .cp-milestone {
+    --marker: 32px;
+    --marker-top: 13px;    /* centres the marker on the milestone title */
     position: relative;
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
@@ -1508,9 +1604,9 @@
 .cp-milestone__marker {
     position: relative;
     display: grid;
-    width: 32px;
-    height: 32px;
-    margin-top: 14px;
+    width: var(--marker);
+    height: var(--marker);
+    margin-top: var(--marker-top);
     place-items: center;
     border: 2px solid var(--border-strong);
     border-radius: 50%;
@@ -1531,6 +1627,12 @@
     border-color: var(--accent);
     background: var(--highlight);
     color: var(--on-highlight);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.cp-milestone--active .cp-milestone__body {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: var(--shadow-md);
 }
 
 .cp-milestone__marker svg {
@@ -1598,10 +1700,36 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    width: 140px;
+    width: 168px;
     color: var(--muted);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
+}
+
+.cp-mbar {
+    display: flex;
+}
+
+.cp-page .cp-mbar > span {
+    flex: none;
+    border-radius: 0;
+}
+
+.cp-page .cp-mbar > span:first-child {
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+}
+
+.cp-page .cp-mbar > span:last-child {
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+.cp-page .cp-mbar > span:only-child,
+.cp-page .cp-mbar > span[style="width:0%"] + span {
+    border-radius: var(--radius-full);
+}
+
+.cp-page .cp-mbar > .cp-mbar__active {
+    background: repeating-linear-gradient(-45deg, var(--info) 0 4px, color-mix(in srgb, var(--info) 55%, var(--surface)) 4px 8px);
 }
 
 .cp-tasks {
@@ -2031,6 +2159,18 @@ a.cp-file__name:hover {
     gap: 2px;
 }
 
+.cp-team__name {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cp-team__name:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .cp-shortcuts a {
     display: flex;
     align-items: center;
@@ -2250,10 +2390,29 @@ a.cp-file__name:hover {
         padding: var(--space-3) var(--space-4);
     }
 
+    .cp-milestone {
+        --marker: 28px;
+        --marker-top: 11px;
+        gap: var(--space-3);
+        grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    .cp-milestone__marker {
+        font-size: var(--text-xs);
+    }
+
     .cp-milestone__stat {
         grid-column: 1;
         grid-row: 2;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        gap: var(--space-3);
+        margin-top: var(--space-1);
+    }
+
+    .cp-milestone__bar {
+        flex: 1;
+        width: auto;
+        min-width: 0;
     }
 
     .cp-task {

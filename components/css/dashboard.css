@@ -1383,3 +1383,34 @@
     font-size: var(--text-xs);
     font-weight: 600;
 }
+
+/* Client dashboard: team members open their My Team profile */
+.hub-team .dash-member {
+    position: relative;
+    border-radius: var(--radius-md);
+    transition: background-color var(--duration) var(--ease-out);
+}
+
+.hub-team .dash-member:hover {
+    background: var(--hover);
+}
+
+.hub-member__link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.hub-member__link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.hub-member__link:focus-visible {
+    outline: none;
+}
+
+.hub-team .dash-member:has(.hub-member__link:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
