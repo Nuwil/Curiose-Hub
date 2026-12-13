@@ -171,14 +171,21 @@
 
       panel.innerHTML = `
         ${project.stages ? `
-        <section class="cp-block" aria-labelledby="stage-title">
-          <h2 class="cp-block__title" id="stage-title">Where we are</h2>
+        <section class="cp-block cp-stage-block" aria-labelledby="stage-title">
+          <header class="cp-block__head">
+            <h2 class="cp-block__title" id="stage-title">Where we are</h2>
+            <p class="cp-stages__caption">${project.status === "completed"
+              ? "All stages complete"
+              : current >= 0
+                ? `Step ${current + 1} of ${project.stages.length}${project.stages[current + 1] ? ` · Next: ${esc(project.stages[current + 1])}` : ""}`
+                : ""}</p>
+          </header>
           <ol class="cp-stages" style="--steps:${project.stages.length}">${project.stages
             .map((stage, i) => {
               const state = project.status === "completed" || i < current ? "done" : i === current ? "current" : "upcoming";
               return `<li class="cp-stage cp-stage--${state}" ${state === "current" ? 'aria-current="step"' : ""}>
                 <span class="cp-stage__dot" aria-hidden="true">${state === "done" ? ICON.check : ""}</span>
-                <span class="cp-stage__label">${esc(stage)}</span>
+                <span class="cp-stage__label">${esc(stage)}${state === "current" ? `<span class="cp-stage__now" aria-hidden="true">Now</span>` : ""}</span>
                 <span class="sr-only">${state === "done" ? "(complete)" : state === "current" ? "(current stage)" : "(upcoming)"}</span>
               </li>`;
             })
@@ -242,6 +249,15 @@
         return;
       }
       const STATE = { done: "Complete", active: "In progress", upcoming: "Upcoming" };
+      // Done share in green, in-progress share hatched in violet, so active work is visible before anything is done.
+      const milestoneBar = (m) => {
+        const active = m.tasks.filter((t) => /progress/i.test(String(t.status ?? ""))).length;
+        const donePct = m.total ? (m.done / m.total) * 100 : 0;
+        const activePct = m.total ? (active / m.total) * 100 : 0;
+        return `<div class="progress cp-mbar" role="progressbar" aria-label="${esc(m.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(donePct)}"
+          aria-valuetext="${m.done} of ${m.total} tasks done${active ? `, ${active} in progress` : ""}">
+          <span style="width:${donePct}%"></span>${active ? `<span class="cp-mbar__active" style="width:${activePct}%"></span>` : ""}</div>`;
+      };
       panel.innerHTML = `<ol class="cp-milestones" role="list">${project.milestones
         .map((m, index) => `
           <li class="cp-milestone cp-milestone--${m.state}">
@@ -254,14 +270,15 @@
                 </span>
                 <span class="cp-milestone__stat">
                   <span class="badge badge--${m.state === "done" ? "success" : m.state === "active" ? "info" : "plain"}">${STATE[m.state]}</span>
-                  <span class="cp-milestone__bar">${ProjectUI.bar(m.progress, `${m.name} progress`)}<span>${m.done}/${m.total}</span></span>
+                  <span class="cp-milestone__bar">${milestoneBar(m)}<span>${m.done}/${m.total}</span></span>
                 </span>
                 ${ICON.chevronDown}
               </summary>
               <ul class="cp-tasks" role="list">${m.tasks
                 .map((task) => {
-                  const s = String(task.status || "Upcoming");
-                  const tone = /done|complete/i.test(s) ? "done" : /progress/i.test(s) ? "active" : "upcoming";
+                  const raw = String(task.status || "Upcoming");
+                  const tone = /done|complete/i.test(raw) ? "done" : /progress/i.test(raw) ? "active" : "upcoming";
+                  const s = { done: "Done", active: "In progress", upcoming: "Upcoming" }[tone];
                   const end = ClientProjects.parseDay(task.endDate);
                   return `<li class="cp-task">
                     <span class="cp-task-state cp-task-state--${tone}" aria-hidden="true">${tone === "done" ? ICON.check : ""}</span>
