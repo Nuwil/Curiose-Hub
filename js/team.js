@@ -107,19 +107,51 @@
   });
 
   // ---------- Cards ----------
+  const MAX_PROJECT_CHIPS = 2;
   function projectChips(person) {
-    const list = state.project ? person.projects.filter((p) => p.project.id === state.project) : person.projects;
-    return `<ul class="tm-chips" role="list">${list
-      .map((p) => `<li class="tm-chip ${p.lead ? "tm-chip--lead" : ""}">${ProjectUI.thumb(p.project, "xs")}<span>${p.lead ? "Lead · " : ""}${esc(p.project.name)}</span></li>`)
-      .join("")}</ul>`;
+    const list = (state.project ? person.projects.filter((p) => p.project.id === state.project) : person.projects)
+      .slice()
+      .sort((a, b) => b.lead - a.lead || (a.project.status === "completed") - (b.project.status === "completed"));
+    const shown = list.slice(0, MAX_PROJECT_CHIPS);
+    const extra = list.length - shown.length;
+    const label = (p) => `${p.lead ? "Lead · " : ""}${p.project.name}`;
+    return `<ul class="tm-chips" role="list" aria-label="Projects">${shown
+      .map((p) => `<li class="tm-chip ${p.lead ? "tm-chip--lead" : ""}" title="${esc(label(p))}">${ProjectUI.thumb(p.project, "xs")}<span class="tm-chip__text">${esc(label(p))}</span></li>`)
+      .join("")}${extra > 0 ? `<li class="tm-chip tm-chip--more" title="${esc(list.slice(MAX_PROJECT_CHIPS).map(label).join(", "))}">+${extra} more</li>` : ""}</ul>`;
   }
 
   function skills(person, max = 4) {
     if (!person.skills.length) return "";
     const shown = person.skills.slice(0, max);
     const extra = person.skills.length - shown.length;
-    return `<ul class="tm-skills" role="list" aria-label="Skills">${shown.map((s) => `<li>${esc(s)}</li>`).join("")}${extra > 0 ? `<li class="tm-skills__more">+${extra}</li>` : ""}</ul>`;
+    return `<ul class="tm-skills" role="list" aria-label="Skills" ${max < 99 ? "data-fit" : ""}>${shown.map((s) => `<li title="${esc(s)}">${esc(s)}</li>`).join("")}<li class="tm-skills__more" ${extra > 0 ? "" : "hidden"} data-extra="${extra}">+${extra}</li></ul>`;
   }
+
+  // Keep card skill rows to one line: hide chips that wrap, and fold them into the "+N" chip.
+  function fitChips(root = bodyEl) {
+    root.querySelectorAll("ul[data-fit]").forEach((list) => {
+      const items = [...list.children].filter((li) => !li.classList.contains("tm-skills__more"));
+      const more = list.querySelector(".tm-skills__more");
+      const base = Number(more.dataset.extra) || 0;
+      items.forEach((li) => (li.hidden = false));
+      more.hidden = !base;
+      more.textContent = `+${base}`;
+      const top = items[0]?.offsetTop ?? 0;
+      let hidden = 0;
+      // Hide from the end until everything, including the "+N" chip, sits on the first line.
+      for (let i = items.length - 1; i > 0; i -= 1) {
+        const overflowing = items.some((li) => !li.hidden && li.offsetTop > top) || (!more.hidden && more.offsetTop > top);
+        if (!overflowing) break;
+        items[i].hidden = true;
+        hidden += 1;
+        more.hidden = false;
+        more.textContent = `+${base + hidden}`;
+      }
+      more.title = person(list)?.skills.slice(items.length - hidden).join(", ") ?? "";
+    });
+  }
+  const person = (list) => people.find((p) => p.id === list.closest(".tm-card")?.querySelector("[data-person]")?.dataset.person);
+  new ResizeObserver(() => fitChips()).observe(bodyEl);
 
   function card(person, { featured = false } = {}) {
     const focus = state.project ? person.projects.find((p) => p.project.id === state.project) : null;
@@ -129,7 +161,7 @@
         ${big(person)}
         <div class="tm-card__id">
           <button type="button" class="tm-card__name" data-person="${esc(person.id)}">${esc(person.name)}</button>
-          <span class="tm-card__role">${esc(person.role ?? "")}${person.pronouns ? `<span class="cp-muted"> · ${esc(person.pronouns)}</span>` : ""}</span>
+          <span class="tm-card__role" title="${esc(person.role ?? "")}">${esc(person.role ?? "")}${person.pronouns ? `<span class="cp-muted"> · ${esc(person.pronouns)}</span>` : ""}</span>
           ${availabilityLine(person)}
         </div>
       </div>
@@ -172,6 +204,7 @@
         <ul class="tm-grid tm-grid--leads" role="list">${leads.map((p) => card(p, { featured: true })).join("")}</ul></section>` : ""}
       ${rest.length ? `<section aria-labelledby="tm-team"><h2 class="tm-section" id="tm-team">${leads.length ? "Also on your team" : "Your team"}</h2>
         <ul class="tm-grid" role="list">${rest.map((p) => card(p)).join("")}</ul></section>` : ""}`;
+    fitChips();
   }
 
   bodyEl.addEventListener("click", (event) => {
