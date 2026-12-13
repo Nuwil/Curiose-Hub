@@ -1,0 +1,13 @@
+{
+  "name": "curiose-hub",
+  "private": true,
+  "scripts": {
+    "serve": "node tests/static-server.js 4173",
+    "audit:design": "playwright test tests/design",
+    "audit:report": "playwright show-report design-audit/html"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
+  }
+}

@@ -214,7 +214,9 @@ function createElement(tag, className, text) {
 }
 
 function emptyState(container, message) {
-  container.replaceChildren(createElement("div", "empty-state", message || ""));
+  // Lists need an <li>; other containers take a <div>.
+  const tag = /^(UL|OL)$/.test(container.tagName) ? "li" : "div";
+  container.replaceChildren(createElement(tag, "empty-state", message || ""));
 }
 
 function renderSelectedInformation(client) {

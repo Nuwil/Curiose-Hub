@@ -328,3 +328,9 @@ projectStatusFilter.addEventListener("change", renderProjects);
 
 loadProjects();
 renderProjects();
+
+// Deep link from the dashboard: projects.html#new opens the "Add project" dialog.
+if (window.location.hash === "#new") {
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  openProjectDialog();
+}

@@ -4,73 +4,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendar</title>
+    <title>Dashboard | Curiose</title>
     <script src="../../js/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
     <script src="../../js/auth.js" defer></script>
     <script src="../../js/sidebar.js" defer></script>
     <script src="../../js/topbar.js" defer></script>
-    <!-- Dark Mode Favicon -->
-    <link
-      rel="icon"
-      href="../../assets/favicon-dark.ico"
-      media="(prefers-color-scheme: dark)"
-    />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="../../assets/favicon-dark-32x32.png"
-      media="(prefers-color-scheme: dark)"
-    />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="../../assets/favicon-dark-16x16.png"
-      media="(prefers-color-scheme: dark)"
-    />
-
-    <!-- Light Mode Favicon -->
-    <link
-      rel="icon"
-      href="../../assets/favicon-light.ico"
-      media="(prefers-color-scheme: light)"
-    />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="../../assets/favicon-light-32x32.png"
-      media="(prefers-color-scheme: light)"
-    />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="../../assets/favicon-light-16x16.png"
-      media="(prefers-color-scheme: light)"
-    />
-
-    <!-- Apple Touch Icon -->
+    <script src="../../js/dashboard.js" defer></script>
+    <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-light-32x32.png" media="(prefers-color-scheme: light)" />
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon-light.png" />
-
-    <!-- Web App Manifest -->
     <link rel="manifest" href="../../assets/site-light.webmanifest" />
 </head>
+
 <body>
     <div class="layout">
         <app-sidebar brand="Curiose"></app-sidebar>
         <app-topbar brand="Curiose"></app-topbar>
-        <main class="content">
-            <section class="dashboard">
-                <h1>Dashboard</h1>
-                <p>Welcome to the dashboard page.</p>
+        <main id="main" class="dashboard-main">
+            <section class="dash-hero card" aria-labelledby="dash-greeting">
+                <div class="dash-hero__copy">
+                    <p class="dash-hero__date" data-dash-date></p>
+                    <h1 id="dash-greeting" data-dash-greeting>Welcome back</h1>
+                    <p class="dash-hero__summary" data-dash-summary>Loading your workspace…</p>
+                    <div class="dash-hero__actions">
+                        <div class="menu" data-quick-actions>
+                            <button type="button" class="btn btn--primary" id="quick-actions-button"
+                                    aria-haspopup="menu" aria-expanded="false" aria-controls="quick-actions-menu">
+                                Quick Actions
+                                <svg class="menu__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <ul class="menu__list" id="quick-actions-menu" role="menu" aria-labelledby="quick-actions-button" hidden data-quick-actions-list></ul>
+                        </div>
+                        <a class="btn btn--secondary" href="calendar.html">Open Calendar</a>
+                    </div>
+                </div>
+                <img class="dash-hero__art" src="../../assets/mascot-hero-sm.png" alt="" width="320" height="213" fetchpriority="high">
             </section>
+
+            <section aria-label="At a glance">
+                <ul class="dash-stats__list" role="list" data-dash-stats></ul>
+            </section>
+
+            <div class="dash-grid">
+                <section class="dash-panel card dash-panel--wide" aria-labelledby="dash-projects-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-projects-title">Active Projects</h2>
+                            <p data-dash-projects-caption>Progress counts completed timeline tasks.</p>
+                        </div>
+                        <a class="dash-panel__link" href="projects.html" data-dash-projects-link>View all</a>
+                    </header>
+                    <div data-dash-projects></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-schedule-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-schedule-title">This Week</h2>
+                            <p data-dash-schedule-caption>Your next 7 days.</p>
+                        </div>
+                        <a class="dash-panel__link" href="calendar.html">Calendar</a>
+                    </header>
+                    <div data-dash-schedule></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-deadlines-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-deadlines-title">Upcoming Deadlines</h2>
+                            <p>Due in the next 14 days, plus anything overdue.</p>
+                        </div>
+                    </header>
+                    <div data-dash-deadlines></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-approvals-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-approvals-title">Pending Approvals <span class="dash-count" data-dash-approvals-count hidden></span></h2>
+                            <p data-dash-approvals-caption>Deliverables waiting for a decision.</p>
+                        </div>
+                    </header>
+                    <div data-dash-approvals></div>
+                </section>
+
+                <section class="dash-panel card" aria-labelledby="dash-team-title">
+                    <header class="dash-panel__header">
+                        <div>
+                            <h2 id="dash-team-title" data-dash-team-title>Team</h2>
+                            <p data-dash-team-caption>People working in this workspace.</p>
+                        </div>
+                        <a class="dash-panel__link" href="user-management.html" data-dash-team-link>Manage</a>
+                    </header>
+                    <div data-dash-team></div>
+                </section>
+            </div>
         </main>
     </div>
 </body>

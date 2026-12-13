@@ -9,6 +9,80 @@ function getInitials(name) {
   );
 }
 
+// Offset of a time zone in minutes, e.g. Asia/Manila -> 480.
+function getTimeZoneOffset(timeZone, date) {
+  const part = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    timeZoneName: "longOffset",
+  })
+    .formatToParts(date)
+    .find((item) => item.type === "timeZoneName")?.value ?? "GMT";
+  const match = part.match(/GMT([+-])(\d{2}):?(\d{2})?/);
+  if (!match) return 0;
+  const minutes = Number(match[2]) * 60 + Number(match[3] ?? 0);
+  return match[1] === "-" ? -minutes : minutes;
+}
+
+function formatOffset(minutes) {
+  const sign = minutes < 0 ? "-" : "+";
+  const absolute = Math.abs(minutes);
+  const hours = String(Math.floor(absolute / 60)).padStart(2, "0");
+  const rest = String(absolute % 60).padStart(2, "0");
+  return `UTC${sign}${hours}:${rest}`;
+}
+
+function fillTimeZones(select) {
+  if (!(select instanceof HTMLSelectElement)) return;
+
+  const now = new Date();
+  const current = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones =
+    typeof Intl.supportedValuesOf === "function"
+      ? Intl.supportedValuesOf("timeZone")
+      : [current];
+  if (!zones.includes("UTC")) zones.push("UTC");
+  if (current && !zones.includes(current)) zones.push(current);
+
+  zones
+    .map((zone) => {
+      const offset = getTimeZoneOffset(zone, now);
+      const place = zone.includes("/")
+        ? zone.split("/").slice(1).join(" / ").replace(/_/g, " ")
+        : zone;
+      return { zone, offset, label: `(${formatOffset(offset)}) ${place}` };
+    })
+    .sort((a, b) => a.offset - b.offset || a.label.localeCompare(b.label))
+    .forEach(({ zone, label }) => {
+      select.add(new Option(label, zone, false, zone === current));
+    });
+}
+
+function fillDateFormats(select) {
+  if (!(select instanceof HTMLSelectElement)) return;
+
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, "0");
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const year = today.getFullYear();
+  const formats = [
+    {
+      value: "medium",
+      label: new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(today),
+    },
+    { value: "mdy", label: `${month}/${day}/${year} (MM/DD/YYYY)` },
+    { value: "dmy", label: `${day}/${month}/${year} (DD/MM/YYYY)` },
+    { value: "iso", label: `${year}-${month}-${day} (YYYY-MM-DD)` },
+  ];
+
+  formats.forEach(({ value, label }, index) => {
+    select.add(new Option(label, value, index === 0, index === 0));
+  });
+}
+
 function initSettings() {
   const user = Auth.user();
 
@@ -30,17 +104,34 @@ function initSettings() {
   const initialElements = document.getElementById("getInitials");
   if (initialElements) initialElements.textContent = getInitials(name);
 
+  const themeStatus = document.getElementById("theme-status");
+  const updateThemeStatus = () => {
+    if (!themeStatus) return;
+    const choice = Theme.get();
+    const label = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+    themeStatus.textContent =
+      choice === "system"
+        ? `Matching your device (${label(Theme.resolved())})`
+        : `${label(choice)} is on`;
+  };
+  updateThemeStatus();
+  Theme.media.addEventListener("change", updateThemeStatus);
+
   const themeInputs = document.querySelectorAll('input[name="theme"]');
   themeInputs.forEach((input) => {
     input.checked = input.value === Theme.get();
     input.addEventListener("change", () => {
       if (input.checked) {
         Theme.set(input.value);
+        updateThemeStatus();
         const notice = document.getElementById("notice");
         if (notice) notice.textContent = "Theme preference updated.";
       }
     });
   });
+
+  fillTimeZones(document.getElementById("settings-time-zone"));
+  fillDateFormats(document.getElementById("settings-date-format"));
 
   const phoneInput = document.getElementById("settings-phone");
   try {
@@ -63,12 +154,15 @@ function initSettings() {
 
   const oldPasswordInput = document.getElementById("settings-old-password");
   const newPasswordInput = document.getElementById("settings-new-password");
-  const toggleOldPassword = document.getElementById("toggle-old-password");
-  toggleOldPassword?.addEventListener("click", () => {
-    if (!(oldPasswordInput instanceof HTMLInputElement)) return;
-    const show = oldPasswordInput.type === "password";
-    oldPasswordInput.type = show ? "text" : "password";
-    toggleOldPassword.textContent = show ? "Hide" : "Show";
+  document.querySelectorAll("[data-toggle-password]").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+      const input = document.getElementById(toggle.dataset.togglePassword);
+      if (!(input instanceof HTMLInputElement)) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      toggle.setAttribute("aria-pressed", String(show));
+      toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
   });
 
   document.getElementById("save-button")?.addEventListener("click", () => {
