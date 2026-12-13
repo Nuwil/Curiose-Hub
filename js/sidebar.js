@@ -61,9 +61,9 @@ const CLIENT_NAV = [
     label: null,
     links: [
       { href: "dashboard.html", label: "Dashboard", icon: NAV_ICONS.dashboard },
-      { href: "my-projects.html", label: "My Projects", icon: NAV_ICONS.projects },
+      { href: "my-projects.html", label: "My Projects", icon: NAV_ICONS.projects, also: ["my-project.html"] },
       { href: "approvals.html", label: "Approval Station", icon: NAV_ICONS.approvals, badge: "approvals" },
-      { href: "support.html", label: "Messages", icon: NAV_ICONS.chat },
+      { href: "support.html", label: "Messages", icon: NAV_ICONS.chat, badge: "messages" },
       { href: "files.html", label: "Files", icon: NAV_ICONS.files },
       { href: "billing.html", label: "Invoices", icon: NAV_ICONS.billing },
       { href: "team.html", label: "My Team", icon: NAV_ICONS.users },
@@ -89,12 +89,14 @@ function pendingApprovalCount(user) {
     }
   };
   const norm = (value) => String(value ?? "").trim().toLowerCase();
+  const mockProjects = Array.isArray(window.CURIOSE_MOCK_PROJECTS) ? window.CURIOSE_MOCK_PROJECTS : [];
+  const mockApprovals = Array.isArray(window.CURIOSE_MOCK_APPROVALS) ? window.CURIOSE_MOCK_APPROVALS : [];
   const mine = new Set(
-    read("curiose.projects")
+    [...read("curiose.projects"), ...mockProjects]
       .filter((project) => [norm(user.name), norm(user.email)].includes(norm(project?.client)))
       .map((project) => norm(project.name)),
   );
-  return read("curiose.approvals").filter(
+  return [...read("curiose.approvals"), ...mockApprovals].filter(
     (item) => ["pending-review", "resubmitted"].includes(item?.status) && mine.has(norm(item.project)),
   ).length;
 }
@@ -137,8 +139,8 @@ class AppSidebar extends HTMLElement {
                                 ${label ? `<h2 class="sidebar__section-label">${label}</h2>` : ""}
                                 <ul class="sidebar__menu">
                                     ${links
-                                      .map(({ href, label: linkLabel, icon, badge }) => {
-                                          const isCurrentPage = href === currentPath;
+                                      .map(({ href, label: linkLabel, icon, badge, also }) => {
+                                          const isCurrentPage = href === currentPath || Boolean(also?.includes(currentPath));
                                           const count = badge === "approvals" ? approvals : 0;
                                           return `
                                             <li>
@@ -147,7 +149,7 @@ class AppSidebar extends HTMLElement {
                                                    ${isCurrentPage ? 'aria-current="page"' : ""}>
                                                     ${icon}
                                                     <span>${linkLabel}</span>
-                                                    ${count ? `<span class="sidebar__badge" data-nav-badge>${count}<span class="sr-only"> pending</span></span>` : ""}
+                                                    ${badge ? `<span class="sidebar__badge" data-nav-badge="${badge}" ${count ? "" : "hidden"}>${count}<span class="sr-only"> ${badge === "messages" ? "unread" : "pending"}</span></span>` : ""}
                                                 </a>
                                             </li>
                                         `;
@@ -220,6 +222,24 @@ const AppNav = {
     this.isOpen() ? this.close() : this.open();
   },
 };
+
+// Nav badges that depend on page data loaded after the sidebar (e.g. Messages).
+// Pages fire `curiose:badges` on document after reading or receiving something.
+AppNav.refreshBadges = () => {
+  const user = Auth.user();
+  if (!user || user.role !== ROLES.CLIENT) return;
+  const counts = {
+    approvals: pendingApprovalCount(user),
+    messages: window.ClientMessages ? window.ClientMessages.unreadThreads(user) : 0,
+  };
+  document.querySelectorAll("[data-nav-badge]").forEach((el) => {
+    const count = counts[el.dataset.navBadge] ?? 0;
+    el.hidden = !count;
+    el.firstChild.nodeValue = String(count);
+  });
+};
+document.addEventListener("DOMContentLoaded", () => AppNav.refreshBadges());
+document.addEventListener("curiose:badges", () => AppNav.refreshBadges());
 
 window.AppNav = AppNav;
 document.addEventListener("keydown", (event) => {

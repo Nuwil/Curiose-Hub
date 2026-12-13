@@ -9,10 +9,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/client-projects.css">
     <script src="../../js/auth.js" defer></script>
+    <!-- Preview data: remove the next line to show only real projects. -->
+    <script src="../../js/mock/client-projects.mock.js" defer></script>
+    <script src="../../js/mock/client-messages.mock.js" defer></script>
     <script src="../../js/sidebar.js" defer></script>
     <script src="../../js/topbar.js" defer></script>
-    <script src="../../js/planned-page.js" defer></script>
+    <script src="../../js/client-projects-store.js" defer></script>
+    <script src="../../js/client-projects-ui.js" defer></script>
+    <script src="../../js/client-messages-store.js" defer></script>
+    <script src="../../js/my-projects.js" defer></script>
     <link rel="icon" href="../../assets/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../../assets/favicon-light.ico" media="(prefers-color-scheme: light)" />
@@ -25,8 +32,7 @@
     <div class="layout">
         <app-sidebar brand="Curiose"></app-sidebar>
         <app-topbar brand="Curiose"></app-topbar>
-        <!-- Planned page: content comes from js/planned-page.js until this feature is built. -->
-        <main id="main" data-planned></main>
+        <main id="main" class="cp-page" data-my-projects></main>
     </div>
 </body>
 

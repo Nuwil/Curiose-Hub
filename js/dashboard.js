@@ -57,7 +57,14 @@
   };
   const isDone = (task) => ["done", "complete", "completed"].includes(normalize(task.status));
 
-  const allProjects = asArray(readJSON(localStorage, "curiose.projects", [])).filter(
+  // Preview data (js/mock/client-projects.mock.js) is merged for clients only, in memory.
+  // Remove that <script> tag from dashboard.html to show real records only.
+  const mockProjects = isAdmin ? [] : asArray(window.CURIOSE_MOCK_PROJECTS);
+  const mockApprovals = isAdmin ? [] : asArray(window.CURIOSE_MOCK_APPROVALS);
+  const readApprovals = () => [...asArray(readJSON(localStorage, "curiose.approvals", [])), ...mockApprovals];
+  const storedProjects = asArray(readJSON(localStorage, "curiose.projects", []));
+  const storedIds = new Set(storedProjects.map((project) => project?.id));
+  const allProjects = [...storedProjects, ...mockProjects.filter((project) => !storedIds.has(project.id))].filter(
     (project) => project && typeof project.id === "string" && typeof project.name === "string" && STATUS[project.status],
   );
   // Clients only see projects assigned to them (matched by name or email).
@@ -68,7 +75,7 @@
       );
 
   const withPlans = projects.map((project) => {
-    const plan = readJSON(localStorage, `curiose.projectPlan.${project.id}`, null);
+    const plan = project.plan ?? readJSON(localStorage, `curiose.projectPlan.${project.id}`, null);
     const tasks = asArray(plan?.sections).flatMap((section) => asArray(section?.tasks));
     const done = tasks.filter(isDone).length;
     return { ...project, tasks, done, progress: tasks.length ? Math.round((done / tasks.length) * 100) : null };
@@ -114,7 +121,7 @@
   // Approval Station contract: [{ id, title, project, version, status, submittedAt }]
   // status: draft | pending-review | changes-requested | resubmitted | approved
   const projectNames = new Set(projects.map((project) => normalize(project.name)));
-  const pendingApprovals = asArray(readJSON(localStorage, "curiose.approvals", []))
+  const pendingApprovals = readApprovals()
     .filter((item) => item && typeof item.title === "string")
     .filter((item) => ["pending-review", "resubmitted"].includes(item.status))
     .filter((item) => isAdmin || projectNames.has(normalize(item.project)))
@@ -130,7 +137,7 @@
     ? managedUsers.filter((person) => person.role === "admin").map((person) => ({ name: person.name, role: "Admin" }))
     : [...new Map(
         projects
-          .flatMap((project) => asArray(project.team))
+          .flatMap((project) => [project.lead, ...asArray(project.team)].filter(Boolean))
           .map((member) => (typeof member === "string" ? { name: member } : member))
           .filter((member) => member && typeof member.name === "string" && member.name.trim())
           .map((member) => [normalize(member.name), { name: member.name.trim(), role: member.role }]),
@@ -190,7 +197,7 @@
     main.className = "dashboard-main hub-dashboard";
     const name = firstName || "there";
     const inProgress = withPlans.filter((project) => project.status === "in-progress").length;
-    const allMyApprovals = asArray(readJSON(localStorage, "curiose.approvals", [])).filter(
+    const allMyApprovals = readApprovals().filter(
       (item) => item && typeof item.title === "string" && projectNames.has(normalize(item.project)),
     );
 
@@ -209,6 +216,22 @@
         if (decided && item.status === "changes-requested") events.push({ at: decided, icon: ICON.chat, tone: "lavender", text: `You requested changes: ${item.title}` });
         return events;
       }),
+      // Files shared in the last 14 days (team uploads + the client's own, from Shared Files).
+      ...projects.flatMap((project) =>
+        [
+          ...asArray(project.files),
+          ...asArray(readJSON(localStorage, "curiose.files.uploads", [])).filter((file) => file?.projectId === project.id),
+        ]
+          .filter((file) => file && typeof file.name === "string")
+          .map((file) => ({ file, at: stamp(file.updatedAt) }))
+          .filter(({ at }) => at && daysFromToday(new Date(at.getFullYear(), at.getMonth(), at.getDate())) >= -14)
+          .map(({ file, at }) => ({
+            at,
+            icon: ICON.files,
+            tone: "sky",
+            text: normalize(file.uploadedBy) === normalize(user.name) ? `You shared: ${file.name}` : `New file: ${file.name} (${project.name})`,
+          })),
+      ),
       ...projects
         .map((project) => ({ project, at: parseDay(project.startDate) }))
         .filter(({ at }) => at && at <= today)
@@ -293,7 +316,7 @@
             <div><h2 id="hub-messages-title">Messages</h2><p>Your conversations with the Curiose team.</p></div>
           </header>
           <div class="hub-panel-body">
-            ${quietEmpty(ICON.chat, "No messages yet", "Conversations with your project team will show up here.")}
+            <div data-hub-messages></div>
             <a class="btn btn--secondary hub-panel-cta" href="support.html">Open chat
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           </div>
@@ -327,12 +350,12 @@
           .map((project, index) => {
             const status = STATUS[project.status];
             const end = parseDay(project.endDate);
-            const subtitle = project.description || (end ? `Due ${fmt(end, { month: "short", day: "numeric" })}` : status.label);
+            const subtitle = project.summary || project.description || (end ? `Due ${fmt(end, { month: "short", day: "numeric" })}` : status.label);
             return `
               <li class="dash-project hub-project">
                 <span class="hub-thumb hub-thumb--${TONES[index % TONES.length]}" aria-hidden="true">${esc(initials(project.name))}</span>
                 <div class="hub-project__main">
-                  <a class="dash-project__name" href="project-plan.html?id=${encodeURIComponent(project.id)}">${esc(project.name)}</a>
+                  <a class="dash-project__name" href="my-project.html?id=${encodeURIComponent(project.id)}">${esc(project.name)}</a>
                   <span class="dash-project__meta">${esc(subtitle)}</span>
                 </div>
                 ${
@@ -388,6 +411,34 @@
           )
           .join("")}</ol>`
       : quietEmpty(ICON.bolt, "No activity yet", "Submissions, approvals and project updates will show up here.");
+
+    // Messages (ClientMessages store, when the Messages scripts are loaded on this page)
+    const threads = (window.ClientMessages?.threads(user) ?? []).filter((thread) => thread.last).slice(0, 3);
+    const preview = (thread) => {
+      const m = thread.last;
+      const who = m.from === "client" ? "You" : String(m.author?.name ?? "Curiose team").split(/\s+/)[0];
+      const text = m.body.trim() || (m.attachments.length ? `Sent ${plural(m.attachments.length, "file")}` : "");
+      return `${who}: ${text}`;
+    };
+    const ago = (date) => {
+      const offset = daysFromToday(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
+      return offset === 0 ? fmt(date, { hour: "numeric", minute: "2-digit" }) : offset === -1 ? "Yesterday" : fmt(date, { month: "short", day: "numeric" });
+    };
+    $("[data-hub-messages]").innerHTML = threads.length
+      ? `<ul class="hub-messages" role="list">${threads
+          .map((thread) => {
+            const at = new Date(thread.last.createdAt);
+            return `<li><a class="hub-message ${thread.unread ? "is-unread" : ""}" href="support.html?thread=${encodeURIComponent(thread.id)}">
+              <span class="hub-message__avatar hub-message__avatar--${thread.kind}" aria-hidden="true">${thread.kind === "support" ? ICON.chat : esc(initials(thread.title))}</span>
+              <span class="hub-message__main">
+                <span class="hub-message__top"><span class="hub-message__title">${esc(thread.title)}</span><time datetime="${at.toISOString()}">${esc(ago(at))}</time></span>
+                <span class="hub-message__preview">${esc(preview(thread))}</span>
+              </span>
+              ${thread.unread ? `<span class="hub-message__unread">${thread.unread}<span class="sr-only"> unread</span></span>` : ""}
+            </a></li>`;
+          })
+          .join("")}</ul>`
+      : quietEmpty(ICON.chat, "No messages yet", "Conversations with your project team will show up here.");
 
     // Team
     $("[data-hub-team]").innerHTML = team.length
