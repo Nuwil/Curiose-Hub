@@ -108,6 +108,10 @@ class AppTopbar extends HTMLElement {
         </div>
         <div class="app-topbar__actions">
           <time class="app-topbar__date" datetime="${dateTime}">${dateLabel}</time>
+          ${user.role === "client" ? `
+            <a class="icon-btn app-topbar__bell" href="notifications.html" aria-label="Notifications"${location.pathname.endsWith("/notifications.html") ? ' aria-current="page"' : ""}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+            </a>` : ""}
           <div class="app-topbar__profile">
             <span class="app-topbar__avatar" aria-hidden="true">${initials}</span>
             <span class="app-topbar__user-details">
