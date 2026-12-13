@@ -4,3 +4,8 @@
 **/.env
 **/.env.*
 !.env.example
+# Local AI agent setup (skills, lock file, Claude Code config)
+.agents/
+.claude/
+skills-lock.json
+CLAUDE.md
