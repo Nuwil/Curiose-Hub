@@ -6,3 +6,7 @@
 !.env.example
 design-audit/
 package-lock.json
+.claude/
+docs/
+ref/
+skills-lock.json
