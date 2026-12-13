@@ -256,12 +256,97 @@
     },
   ];
 
+  // Wireframe page previews for the Approval Station (inline SVG, one tint per item).
+  // width/height give it a real screenshot size (1600×1000), so it fills the details column
+  // the way an uploaded image would. "Sign-up form" has no preview on purpose.
+  const wire = (tint) =>
+    "data:image/svg+xml," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 800 500">
+      <rect width="800" height="500" fill="#FFF9F0"/>
+      <rect width="800" height="56" fill="#17231D"/>
+      <circle cx="40" cy="28" r="12" fill="${tint}"/>
+      <rect x="560" y="20" width="200" height="16" rx="8" fill="#FFFFFF" opacity=".5"/>
+      <rect x="60" y="110" width="380" height="36" rx="10" fill="#17231D"/>
+      <rect x="60" y="164" width="320" height="14" rx="7" fill="#5A655E"/>
+      <rect x="60" y="188" width="280" height="14" rx="7" fill="#5A655E"/>
+      <rect x="60" y="230" width="150" height="44" rx="12" fill="#087B52"/>
+      <rect x="480" y="96" width="260" height="200" rx="24" fill="${tint}"/>
+      <rect x="60" y="340" width="210" height="120" rx="16" fill="#FFFFFF" stroke="#DFE5DD"/>
+      <rect x="295" y="340" width="210" height="120" rx="16" fill="#FFFFFF" stroke="#DFE5DD"/>
+      <rect x="530" y="340" width="210" height="120" rx="16" fill="#FFFFFF" stroke="#DFE5DD"/>
+    </svg>`);
+
+  // Approval Station contract (see js/approvals.js). The dashboard and project pages use
+  // id/title/project/version/status/dates; the Approval Station also uses area, previewUrl,
+  // description, submittedBy and history.
   window.CURIOSE_MOCK_APPROVALS = [
-    { id: "mock-appr-1", title: "Hero section", project: "Website Redesign", version: "3", status: "pending-review", submittedAt: at(-2, 10, 24) },
-    { id: "mock-appr-2", title: "Inner page templates", project: "Website Redesign", version: "2", status: "approved", submittedAt: at(-9), decidedAt: at(-6, 15) },
-    { id: "mock-appr-3", title: "Homepage layout", project: "Website Redesign", version: "1", status: "changes-requested", submittedAt: at(-26), decidedAt: at(-24, 12) },
-    { id: "mock-appr-4", title: "Full page", project: "Spring Campaign Landing Page", version: "2", status: "pending-review", submittedAt: at(-2, 9) },
-    { id: "mock-appr-5", title: "Sign-up form", project: "Spring Campaign Landing Page", version: "1", status: "pending-review", submittedAt: at(-1, 17) },
-    { id: "mock-appr-6", title: "Brand guidelines", project: "Brand Identity", version: "2", status: "approved", submittedAt: at(-62), decidedAt: at(-59, 10) },
+    {
+      id: "mock-appr-1", title: "Hero section", project: "Website Redesign", version: "3", status: "pending-review",
+      submittedAt: at(-2, 10, 24), submittedBy: "Theo Reyes", area: "Homepage · Hero section", previewUrl: wire("#D8F36A"),
+      description: "Shorter headline, the photo from your team shoot, and the button now says “Book a call”.",
+      history: [
+        { type: "submitted", at: at(-12, 11), version: "1", by: "Theo Reyes" },
+        { type: "changes-requested", at: at(-11, 15), version: "1", note: "The headline feels too long. Can we try something shorter and friendlier?" },
+        { type: "resubmitted", at: at(-7, 10), version: "2", by: "Theo Reyes" },
+        { type: "changes-requested", at: at(-6, 16), version: "2", note: "Much better! Please use the photo from our team shoot and change the button text to “Book a call”.", attachment: { name: "team-photo-shoot.jpg" } },
+        { type: "resubmitted", at: at(-2, 10, 24), version: "3", by: "Theo Reyes" },
+      ],
+    },
+    {
+      id: "mock-appr-2", title: "Inner page templates", project: "Website Redesign", version: "2", status: "approved",
+      submittedAt: at(-9), decidedAt: at(-6, 15), submittedBy: "Theo Reyes", area: "About, Services & Contact · Templates", previewUrl: wire("#B8A5FF"),
+      description: "One template shared by the About, Services and Contact pages.",
+      history: [
+        { type: "submitted", at: at(-15), version: "1", by: "Theo Reyes" },
+        { type: "changes-requested", at: at(-13, 14), version: "1", note: "Can the Services page show prices next to each service?" },
+        { type: "resubmitted", at: at(-9), version: "2", by: "Theo Reyes" },
+        { type: "approved", at: at(-6, 15), version: "2" },
+      ],
+    },
+    {
+      id: "mock-appr-3", title: "Homepage layout", project: "Website Redesign", version: "1", status: "changes-requested",
+      submittedAt: at(-26), decidedAt: at(-24, 12), submittedBy: "Theo Reyes", area: "Homepage · Full layout", previewUrl: wire("#8DDDF2"),
+      history: [
+        { type: "submitted", at: at(-26), version: "1", by: "Theo Reyes" },
+        { type: "changes-requested", at: at(-24, 12), version: "1", note: "Please move the testimonials above the services list and add our client logos.", attachment: { name: "client-logos.zip" } },
+      ],
+    },
+    {
+      id: "mock-appr-4", title: "Full page", project: "Spring Campaign Landing Page", version: "2", status: "pending-review",
+      submittedAt: at(-2, 9), submittedBy: "Jonah Cruz", area: "Landing page · Full page", previewUrl: wire("#FF725E"),
+      description: "Countdown timer added above the offer, and the page now loads the spring photography.",
+      history: [
+        { type: "submitted", at: at(-8, 14), version: "1", by: "Jonah Cruz" },
+        { type: "changes-requested", at: at(-6, 10), version: "1", note: "Can we add a countdown to the end of the offer?" },
+        { type: "resubmitted", at: at(-2, 9), version: "2", by: "Jonah Cruz" },
+      ],
+    },
+    {
+      // No preview image: shows the "No preview attached" state.
+      id: "mock-appr-5", title: "Sign-up form", project: "Spring Campaign Landing Page", version: "1", status: "pending-review",
+      submittedAt: at(-1, 17), submittedBy: "Jonah Cruz", area: "Landing page · Sign-up form",
+      description: "Name and email only, as agreed. Submissions go straight to your mailing list.",
+    },
+    {
+      id: "mock-appr-6", title: "Brand guidelines", project: "Brand Identity", version: "2", status: "approved",
+      submittedAt: at(-62), decidedAt: at(-59, 10), submittedBy: "Priya Nair", area: "Brand · Guidelines", previewUrl: wire("#087B52"),
+      history: [
+        { type: "submitted", at: at(-70), version: "1", by: "Priya Nair" },
+        { type: "changes-requested", at: at(-67, 11), version: "1", note: "Please add a section on how to use the logo on photos." },
+        { type: "resubmitted", at: at(-62), version: "2", by: "Priya Nair" },
+        { type: "approved", at: at(-59, 10), version: "2" },
+      ],
+    },
+    {
+      // Approval Station only: the one "resubmitted" item, so that status is visible.
+      id: "mock-appr-7", title: "Key user flows", project: "Customer Mobile App", version: "2", status: "resubmitted",
+      submittedAt: at(-1, 11), submittedBy: "Jonah Cruz", area: "Discovery · User flows", previewUrl: wire("#8DDDF2"),
+      description: "Sign-up, reorder and order tracking, now with the guest checkout path you asked for.",
+      history: [
+        { type: "submitted", at: at(-5, 15), version: "1", by: "Jonah Cruz" },
+        { type: "changes-requested", at: at(-4, 10), version: "1", note: "Customers should be able to reorder without signing in. Can we add a guest path?" },
+        { type: "resubmitted", at: at(-1, 11), version: "2", by: "Jonah Cruz" },
+      ],
+    },
   ];
 })();

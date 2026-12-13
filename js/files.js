@@ -275,7 +275,7 @@
       : "";
 
     if (!files.length) {
-      contentEl.innerHTML = `<div class="empty-panel"><img src="../../assets/mascot-lavender-sm.png" alt="" width="96" height="88">
+      contentEl.innerHTML = `<div class="empty-panel"><img src="../../assets/purple-laptop.png" alt="" width="680" height="788">
         <h3>No files yet</h3><p>Agreements, designs and deliverables from your projects will appear here.${projects.length ? " You can also share files with your team." : ""}</p>
         ${projects.length ? `<button type="button" class="btn btn--primary" data-upload-open>${ICON.upload} Upload files</button>` : ""}</div>`;
       return;

@@ -169,9 +169,13 @@
   const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const firstName = String(user.name || "").trim().split(/\s+/)[0];
 
+  // Mascot art for empty states: file name -> intrinsic size (sized by height in CSS)
+  const MASCOTS = { "pink-clipboard": [656, 852], "purple-laptop": [680, 788], "green-question": [616, 884], "mascots-portal": [1152, 588] };
+  const mascotImg = (name, extra = "") =>
+    `<img src="../../assets/${name}.png" alt="" width="${MASCOTS[name][0]}" height="${MASCOTS[name][1]}"${extra}>`;
   const empty = (mascot, title, body, action = "") => `
     <div class="empty-panel">
-      <img src="../../assets/mascot-${mascot}-sm.png" alt="" width="96" height="88" loading="lazy">
+      ${mascotImg(mascot, ' loading="lazy"')}
       <h3>${title}</h3>
       <p>${body}</p>
       ${action}
@@ -264,9 +268,7 @@
           <p class="hub-hero__summary" data-dash-summary></p>
         </div>
         <div class="hub-hero__art" aria-hidden="true">
-          <img src="../../assets/mascot-lime-sm.png" alt="" width="160" height="146" fetchpriority="high">
-          <img src="../../assets/mascot-lavender-sm.png" alt="" width="160" height="147">
-          <img src="../../assets/mascot-coral-sm.png" alt="" width="160" height="146">
+          <img src="../../assets/mascots-portal.png" alt="" width="1152" height="588" fetchpriority="high">
         </div>
       </section>
 
@@ -367,7 +369,7 @@
               </li>`;
           })
           .join("")}</ul>`
-      : empty("lime", "No projects yet", "When the Curiose team starts a project with you, it will appear here.");
+      : empty("purple-laptop", "No projects yet", "When the Curiose team starts a project with you, it will appear here.");
 
     // Approval Station
     const countEl = $("[data-dash-approvals-count]");
@@ -594,9 +596,9 @@
   if (!isAdmin) $("[data-dash-projects-link]").href = "my-projects.html";
   if (!activeProjects.length) {
     projectsEl.innerHTML = isAdmin
-      ? empty("lime", "No active projects", "Create a project to track its timeline and progress here.",
+      ? empty("purple-laptop", "No active projects", "Create a project to track its timeline and progress here.",
           `<a class="btn btn--secondary btn--sm" href="projects.html#new">New project</a>`)
-      : empty("lime", "No active projects", "When the Curiose team starts a project with you, it will appear here.");
+      : empty("purple-laptop", "No active projects", "When the Curiose team starts a project with you, it will appear here.");
   } else {
     projectsEl.innerHTML = `
       <div class="dash-table-wrap">
@@ -664,7 +666,7 @@
     $("[data-dash-schedule-caption]").textContent = "Next 7 days · Zoho not connected";
   }
   if (!weekEvents.length) {
-    scheduleEl.innerHTML = empty("lavender", "Your week is clear", "No events in the next 7 days.",
+    scheduleEl.innerHTML = empty("pink-clipboard", "Your week is clear", "No events in the next 7 days.",
       `<a class="btn btn--secondary btn--sm" href="calendar.html#new">Book a meeting</a>`);
   } else {
     const byDay = new Map();

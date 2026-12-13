@@ -238,7 +238,40 @@ AppNav.refreshBadges = () => {
     el.firstChild.nodeValue = String(count);
   });
 };
-document.addEventListener("DOMContentLoaded", () => AppNav.refreshBadges());
+// The badges need the same data on every page, but most pages don't load it themselves.
+// Once the page's own scripts have run, load whatever is still missing, then count.
+// While the design is in preview this includes the shared mock data; set
+// NAV_BADGE_PREVIEW_DATA to false (or delete those two entries) when the mock data is removed.
+const NAV_BADGE_PREVIEW_DATA = true;
+const NAV_SCRIPT_BASE = new URL(".", document.currentScript?.src ?? location.href);
+const NAV_BADGE_SOURCES = [
+  ...(NAV_BADGE_PREVIEW_DATA
+    ? [
+        { ready: () => Array.isArray(window.CURIOSE_MOCK_PROJECTS), src: "mock/client-projects.mock.js" },
+        { ready: () => Array.isArray(window.CURIOSE_MOCK_THREADS), src: "mock/client-messages.mock.js" },
+      ]
+    : []),
+  { ready: () => Boolean(window.ClientProjects), src: "client-projects-store.js" },
+  { ready: () => Boolean(window.ClientMessages), src: "client-messages-store.js" },
+];
+
+const loadNavScript = (src) =>
+  new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = new URL(src, NAV_SCRIPT_BASE).href;
+    script.onload = script.onerror = resolve; // a missing source just means a lower count
+    document.head.append(script);
+  });
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const user = Auth.user();
+  if (user && user.role === ROLES.CLIENT) {
+    for (const source of NAV_BADGE_SOURCES) {
+      if (!source.ready()) await loadNavScript(source.src); // in order: stores read the mock data
+    }
+  }
+  AppNav.refreshBadges();
+});
 document.addEventListener("curiose:badges", () => AppNav.refreshBadges());
 
 window.AppNav = AppNav;

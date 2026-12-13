@@ -11,7 +11,7 @@
       title: "My Projects",
       intro: "Every project you have with Curiose: active, completed and on hold.",
       phase: "P2 · Projects & files",
-      mascot: "lime",
+      mascot: "green-question",
       plan: [
         "Project cards with status, progress and due date",
         "A workspace per project: overview, milestones, deliverables and team",
@@ -22,7 +22,7 @@
       title: "Approval Station",
       intro: "Review each deliverable, then approve it or request changes.",
       phase: "P3 · Approval Station",
-      mascot: "coral",
+      mascot: "pink-clipboard",
       plan: [
         "Pending review, changes requested, approved and all submissions",
         "A preview of each item with its project, page or component, and version",
@@ -34,7 +34,7 @@
       title: "Shared Files",
       intro: "Project folders for design assets, references and final deliverables.",
       phase: "P2 · Projects & files",
-      mascot: "lavender",
+      mascot: "purple-laptop",
       plan: [
         "Folders organised by project, not one long upload list",
         "File type, date and version details on every file",
@@ -45,7 +45,7 @@
       title: "Agreements",
       intro: "Your service agreement, statements of work and approved change orders.",
       phase: "P5 · Agreements & billing",
-      mascot: "hero",
+      mascot: "mascots-portal",
       plan: [
         "The current agreement and SOW, easy to find",
         "Approved change orders and onboarding documents",
@@ -56,7 +56,7 @@
       title: "Messages",
       intro: "Talk with your project team, or get help with your account.",
       phase: "P4 · Communication",
-      mascot: "lavender",
+      mascot: "purple-laptop",
       plan: [
         "Project chat with the team assigned to that project",
         "A separate support conversation for account and portal help",
@@ -68,7 +68,7 @@
       title: "My Team",
       intro: "The Curiose people working on your projects.",
       phase: "P2 · Projects & files",
-      mascot: "lime",
+      mascot: "green-question",
       plan: [
         "Name, role and photo for each assigned team member",
         "Short bio, skills and what they handle on your project",
@@ -79,7 +79,7 @@
       title: "Invoices",
       intro: "Invoices, payment status and payment history.",
       phase: "P5 · Agreements & billing",
-      mascot: "coral",
+      mascot: "pink-clipboard",
       plan: [
         "Invoices with amount, currency, issue date and due date",
         "Paid, unpaid, partially paid and overdue status",
@@ -90,7 +90,7 @@
       title: "Notifications",
       intro: "Approval requests, messages, meetings and invoice updates in one feed.",
       phase: "P4 · Communication",
-      mascot: "hero",
+      mascot: "mascots-portal",
       plan: [
         "Alerts for approvals, new messages and project updates",
         "Meeting confirmations and reminders",
@@ -101,7 +101,7 @@
       title: "Internal Tasks",
       intro: "Follow-ups, handoffs and QA work that clients don't see.",
       phase: "P6 · Admin operations",
-      mascot: "lime",
+      mascot: "green-question",
       plan: [
         "Owner, due date, priority and status on every task",
         "Links to the related client or project",
@@ -112,7 +112,7 @@
       title: "Reports",
       intro: "Workload, delivery and support trends for the team.",
       phase: "P6 · Admin operations",
-      mascot: "lavender",
+      mascot: "purple-laptop",
       plan: [
         "Project status, upcoming deadlines and overdue deliverables",
         "Approval turnaround and ticket volume",
@@ -123,7 +123,7 @@
       title: "Contacts",
       intro: "Everyone you work with at each client, in one directory.",
       phase: "P6 · Admin operations",
-      mascot: "coral",
+      mascot: "pink-clipboard",
       plan: [
         "Primary and additional contacts for each client company",
         "Role, email, phone and preferred contact method",
@@ -134,7 +134,7 @@
       title: "Leave Requests",
       intro: "Team time off and how it affects availability.",
       phase: "P6 · Admin operations",
-      mascot: "hero",
+      mascot: "mascots-portal",
       plan: [
         "Submit a request with dates, category and an optional note",
         "Review, approve or decline, and notify the requester",
@@ -150,6 +150,9 @@
   const esc = (value) =>
     String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+  // Intrinsic sizes of the mascot art (sized by height in CSS)
+  const MASCOT_SIZE = { "pink-clipboard": [656, 852], "purple-laptop": [680, 788], "green-question": [616, 884], "mascots-portal": [1152, 588] };
+
   document.title = `${page.title} | Curiose`;
   main.innerHTML = `
     <header class="page-header">
@@ -159,7 +162,7 @@
       </div>
     </header>
     <section class="card planned" aria-labelledby="planned-title">
-      <img class="planned__art" src="../../assets/mascot-${page.mascot}-sm.png" alt="" width="120" height="110">
+      <img class="planned__art" src="../../assets/${page.mascot}.png" alt="" width="${MASCOT_SIZE[page.mascot][0]}" height="${MASCOT_SIZE[page.mascot][1]}">
       <div class="planned__copy">
         <span class="badge badge--info">In development · ${esc(page.phase)}</span>
         <h2 id="planned-title">This page is being built</h2>

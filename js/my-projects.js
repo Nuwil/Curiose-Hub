@@ -140,7 +140,7 @@
       <span class="cp-attention__icon">${ICON.approvals}</span>
       <p><strong>${pendingTotal} ${pendingTotal === 1 ? "deliverable is" : "deliverables are"} waiting for your review</strong>
         <span>across ${pendingProjects} ${pendingProjects === 1 ? "project" : "projects"}. Reviewing soon keeps your timeline on track.</span></p>
-      <a class="btn btn--primary btn--sm" href="approvals.html">Review now ${ICON.arrowRight}</a>
+      <a class="btn btn--primary btn--sm" href="approvals.html${pendingProjects === 1 ? `?project=${encodeURIComponent(projects.find((p) => p.needsReview).id)}` : ""}">Review now ${ICON.arrowRight}</a>
     </aside>` : ""}
 
     <section class="cp-surface card" aria-label="Projects">
@@ -484,7 +484,7 @@
     if (!projects.length) {
       resultsEl.innerHTML = `
         <div class="empty-panel">
-          <img src="../../assets/mascot-lime-sm.png" alt="" width="96" height="88">
+          <img src="../../assets/purple-laptop.png" alt="" width="680" height="788">
           <h3>No projects yet</h3>
           <p>When the Curiose team starts a project with you, it will appear here with its progress, files and team.</p>
           <a class="btn btn--primary" href="support.html">Talk to us about a project</a>

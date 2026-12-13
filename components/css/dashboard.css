@@ -83,10 +83,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .dash-hero__art {
-        animation: mascot-float 6s ease-in-out infinite;
-    }
-
     .dash-hero__copy > * {
         animation: rise-in 420ms var(--ease-out) both;
     }
@@ -657,7 +653,7 @@
 }
 
 .dash-panel .empty-panel img {
-    width: 80px;
+    height: 96px;
 }
 
 .empty-panel--quiet {
@@ -876,31 +872,20 @@
     text-wrap: pretty;
 }
 
-/* Mascots peek up from the bottom edge */
+/* Mascot group (assets/mascots-portal.png): static, in its own column so it never
+   overlaps the heading. Height tops out just under the banner's. */
 .hub-hero__art {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-2);
-    margin-bottom: -18px;
+    align-self: center;
+    padding: var(--space-4) 0;
 }
 
 .hub-hero__art img {
-    width: clamp(96px, 9vw, 140px);
+    display: block;
+    width: clamp(220px, 24vw, 360px);
     height: auto;
 }
 
-.hub-hero__art img:nth-child(2) {
-    width: clamp(104px, 10vw, 152px);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-    .hub-hero__art img {
-        animation: mascot-float 5s ease-in-out infinite;
-    }
-
-    .hub-hero__art img:nth-child(2) { animation-delay: -1.6s; }
-    .hub-hero__art img:nth-child(3) { animation-delay: -3.2s; }
-
     .hub-hero__copy > * {
         animation: rise-in 420ms var(--ease-out) both;
     }
@@ -1190,14 +1175,16 @@
         padding: var(--space-6) 0 var(--space-2);
     }
 
+    /* Phones: mascots centred under the text, scaling with the banner width */
     .hub-hero__art {
-        justify-content: flex-end;
-        margin-bottom: -14px;
+        justify-self: center;
+        width: 100%;
+        padding: var(--space-2) 0 var(--space-5);
     }
 
-    .hub-hero__art img,
-    .hub-hero__art img:nth-child(2) {
-        width: 72px;
+    .hub-hero__art img {
+        width: min(300px, 82%);
+        margin-inline: auto;
     }
 
     .hub-stat {
@@ -1263,14 +1250,6 @@
 
 .hub-team {
     grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-}
-
-.hub-hero__art {
-    gap: 0;
-}
-
-.hub-hero__art img + img {
-    margin-left: -8px;
 }
 
 @media (max-width: 720px) {

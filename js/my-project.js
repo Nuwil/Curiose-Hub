@@ -16,7 +16,7 @@
     main.innerHTML = `
       <nav class="cp-crumbs" aria-label="Breadcrumb"><a href="my-projects.html">${ICON.chevronLeft}My Projects</a></nav>
       <section class="card empty-panel cp-notfound">
-        <img src="../../assets/mascot-coral-sm.png" alt="" width="96" height="88">
+        <img src="../../assets/green-question.png" alt="" width="616" height="884">
         <h1 class="cp-notfound__title">We couldn't find that project</h1>
         <p>It may have been archived, or the link is incomplete. Your projects are all listed on My Projects.</p>
         <a class="btn btn--primary" href="my-projects.html">Back to My Projects</a>
@@ -292,7 +292,7 @@
             <div class="cp-views cp-views--sm" role="group" aria-label="Show deliverables">${Object.entries(FILTERS)
               .map(([key, f]) => `<button type="button" class="cp-view" aria-pressed="${filter === key}" data-deliv="${key}">${esc(f.label)}<span class="cp-view__count">${project.approvals.filter(f.test).length}</span></button>`)
               .join("")}</div>
-            <a class="cp-link" href="approvals.html">Open Approval Station ${ICON.arrowRight}</a>
+            <a class="cp-link" href="approvals.html?project=${encodeURIComponent(project.id)}">Open Approval Station ${ICON.arrowRight}</a>
           </div>
           <p class="cp-note">${ICON.approvals}Approving a deliverable approves only that item. Final project sign-off is a separate step.</p>
           ${items.length
@@ -308,7 +308,7 @@
                       <span class="cp-muted">${decided ? `Decided ${esc(ProjectUI.relativeDay(decided).toLowerCase())}` : submitted ? `Submitted ${esc(ProjectUI.relativeDay(submitted).toLowerCase())}` : ""}</span>
                     </span>
                     <span class="badge badge--${info.tone}">${esc(info.label)}</span>
-                    <a class="btn ${info.needsClient ? "btn--primary" : "btn--ghost"} btn--sm" href="approvals.html#${encodeURIComponent(item.id ?? "")}">${info.needsClient ? "Review" : "View"}<span class="sr-only"> ${esc(item.title)}</span></a>
+                    <a class="btn ${info.needsClient ? "btn--primary" : "btn--ghost"} btn--sm" href="approvals.html?project=${encodeURIComponent(project.id)}#${encodeURIComponent(item.id ?? "")}">${info.needsClient ? "Review" : "View"}<span class="sr-only"> ${esc(item.title)}</span></a>
                   </li>`;
                 })
                 .join("")}</ul>`

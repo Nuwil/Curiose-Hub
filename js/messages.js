@@ -201,7 +201,7 @@
     if (!threads.length) {
       listEl.innerHTML = `<li class="msg-list-empty">
         <div class="empty-panel">
-          <img src="../../assets/mascot-lime-sm.png" alt="" width="96" height="88">
+          <img src="../../assets/green-question.png" alt="" width="616" height="884">
           <h3>No conversations yet</h3>
           <p>When a project starts, its team chat appears here. You can also ask us anything with a support request.</p>
         </div></li>`;
@@ -300,12 +300,12 @@
   function emptyThread(thread) {
     return thread.kind === "project"
       ? `<div class="empty-panel msg-thread-empty">
-          <img src="../../assets/mascot-lavender-sm.png" alt="" width="96" height="88">
+          <img src="../../assets/purple-laptop.png" alt="" width="680" height="788">
           <h3>Start the conversation</h3>
           <p>Ask a question or share an idea. ${esc(teamNames(thread) || "Your team")} will see it here.</p>
         </div>`
       : `<div class="empty-panel msg-thread-empty">
-          <img src="../../assets/mascot-coral-sm.png" alt="" width="96" height="88">
+          <img src="../../assets/pink-clipboard.png" alt="" width="656" height="852">
           <h3>No messages yet</h3>
           <p>Describe what you need and our support team will reply here.</p>
         </div>`;
@@ -362,12 +362,12 @@
     if (!thread) {
       threadEl.innerHTML = threads.length
         ? `<div class="empty-panel msg-thread-empty msg-thread-empty--none">
-            <img src="../../assets/mascot-hero-sm.png" alt="" width="96" height="88">
+            <img src="../../assets/mascots-portal.png" alt="" width="1152" height="588">
             <h3>Pick a conversation</h3>
             <p>Choose a project chat or support request on the left to read and reply.</p>
           </div>`
         : `<div class="empty-panel msg-thread-empty msg-thread-empty--none">
-            <img src="../../assets/mascot-hero-sm.png" alt="" width="96" height="88">
+            <img src="../../assets/mascots-portal.png" alt="" width="1152" height="588">
             <h3>We're here to help</h3>
             <p>Questions about your account, the portal or our services? Start a support request and we'll reply here.</p>
             <button type="button" class="btn btn--primary" data-new-support>Start a support request</button>

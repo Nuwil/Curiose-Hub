@@ -1,0 +1,1118 @@
+/* ==================================================
+   APPROVAL STATION (client)
+   Three separate surfaces, like My Projects and Messages:
+   1. Filter toolbar, no container (project picker, status segmented control, search)
+   2. Submissions list card (sticky on desktop)
+   3. Item details, straight on the page background
+   Below 1024px the list and details become two screens.
+   Uses only tokens from theme.css.
+================================================== */
+
+/* minmax(0, 1fr) (as on .cp-page) stops wide content, like the status
+   control, from stretching the page past the screen on mobile */
+.approvals-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-5);
+}
+
+.approvals-main .page-header {
+    margin-bottom: 0;
+}
+
+.approvals-main :where(h2, h3) {
+    margin: 0;
+    color: var(--text);
+}
+
+.approvals-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.approvals-app svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+}
+
+/* Same focus treatment as the other client pages.
+   :is() so this beats the legacy orange `button:focus-visible` rule in styles.css. */
+.approvals-main :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Inputs: shared style (strong border, surface fill), green border + soft ring on focus */
+.approvals-main :is(.approval-search input, .approval-decision textarea):focus-visible {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .approval-layout {
+        animation: approval-enter 320ms var(--ease-out) both;
+    }
+
+    .approval-view {
+        animation: approval-enter 240ms var(--ease-out) both;
+    }
+}
+
+@keyframes approval-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+/* ---------- 1. Filter toolbar ----------
+   One row: [Project ▾] | [status segmented control] ........ [search]
+   Every control is 36px tall with the same border and 12px radius.
+   No container: the controls sit straight on the page background. */
+.approval-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    min-width: 0;
+    padding: 0;
+}
+
+.approval-toolbar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.approval-toolbar__divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+}
+
+.approval-toolbar__tools {
+    display: flex;
+    flex: 1 1 220px;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+/* Status: segmented control with counts (matches My Projects views) */
+.approval-views {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 3px;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+    scrollbar-width: none;
+}
+
+.approval-views::-webkit-scrollbar {
+    display: none;
+}
+
+.approval-view-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2);
+    height: 30px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+
+.approval-view-btn:hover {
+    color: var(--text);
+}
+
+.approval-view-btn[aria-pressed="true"] {
+    background: var(--surface);
+    box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+    color: var(--text);
+}
+
+.approval-view-btn__count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: var(--hover);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.approval-view-btn[aria-pressed="true"] .approval-view-btn__count {
+    background: var(--accent-soft);
+    color: var(--accent-on-soft);
+}
+
+/* Project picker: button + rounded popover listbox */
+.approval-picker {
+    position: relative;
+    min-width: 0;
+}
+
+.approval-picker__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    max-width: 280px;
+    height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out);
+}
+
+.approval-picker__button:hover {
+    border-color: var(--subtle);
+}
+
+.approval-picker__button[aria-expanded="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.approval-picker__button > svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    color: var(--accent);
+}
+
+.approval-picker__value {
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.approval-picker__chevron {
+    display: grid;
+    margin-left: auto;
+    padding-left: var(--space-1);
+    color: var(--subtle);
+    transition: transform var(--duration) var(--ease-out);
+}
+
+.approval-picker__chevron svg {
+    width: 16px;
+    height: 16px;
+}
+
+.approval-picker__button[aria-expanded="true"] .approval-picker__chevron {
+    transform: rotate(180deg);
+}
+
+/* Same popover as the app's menus: 12px radius, soft shadow, rounded rows */
+.approval-picker__list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    left: 0;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    min-width: 100%;
+    max-width: min(320px, calc(100vw - 32px));
+    max-height: min(360px, 60vh);
+    margin: 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    list-style: none;
+}
+
+.approval-picker__list[hidden] {
+    display: none;
+}
+
+.approvals-main .approval-picker__list:focus-visible {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .approval-picker__list:not([hidden]) {
+        animation: menu-in 160ms var(--ease-out);
+    }
+}
+
+.approval-picker__option {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 38px;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.approval-picker__option.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-on-soft);
+}
+
+.approval-picker__option[aria-selected="true"] {
+    font-weight: 600;
+}
+
+/* Keyboard focus lives on the list; show it on the active row */
+.approval-picker__list:focus-visible .approval-picker__option.is-active {
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
+
+.approval-picker__check {
+    display: grid;
+    color: var(--accent);
+}
+
+.approval-picker__check svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.4;
+}
+
+.approval-picker__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Neutral count (Status options); --warning for pending counts (Project options) */
+.approval-picker__count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: var(--hover);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.approval-picker__count--warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.approval-picker__option.is-active .approval-picker__count:not(.approval-picker__count--warning) {
+    background: var(--surface);
+}
+
+/* Status dropdown only shows on phones (the tabs show on larger screens) */
+.approval-picker--status {
+    display: none;
+}
+
+/* Search */
+.approval-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 280px;
+}
+
+.approval-search > svg {
+    position: absolute;
+    left: 10px;
+    width: 16px;
+    height: 16px;
+    color: var(--subtle);
+    pointer-events: none;
+}
+
+.approval-search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 var(--space-3) 0 32px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    transition: border-color var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+}
+
+.approval-search input:hover {
+    border-color: var(--subtle);
+}
+
+.approval-search input::placeholder {
+    color: var(--subtle);
+}
+
+.approval-search input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+/* ---------- Layout: list card | details ---------- */
+.approval-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+.approval-layout.is-empty {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.approval-layout.is-empty .approval-detail {
+    display: none;
+}
+
+/* ---------- 2. Submissions list card ---------- */
+/* display/gap/padding also reset an older, unused .approval-list grid rule in styles.css */
+.approval-list {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-4));
+    display: block;
+    gap: 0;
+    min-width: 0;
+    max-height: calc(100dvh - var(--topbar-height) - var(--space-8));
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.approval-layout.is-empty .approval-list {
+    position: static;
+    max-height: none;
+}
+
+.approval-list__header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.approval-list__header h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+
+.approval-list__count {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.approval-list__items {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+}
+
+.approval-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease-out);
+}
+
+.approval-item:hover {
+    background: var(--hover);
+}
+
+/* Selected: soft highlight only (matches Messages) */
+.approval-item[aria-current="true"] {
+    background: var(--accent-soft);
+}
+
+.approval-item__main {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.approval-item__title {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-base);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.approval-item__context {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.approval-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px var(--space-2);
+    margin-top: 4px;
+}
+
+.approval-item__date {
+    color: var(--subtle);
+    font-size: var(--text-xs);
+}
+
+.approval-item__chevron {
+    display: none;
+    color: var(--subtle);
+}
+
+.approval-item__chevron svg {
+    width: 18px;
+    height: 18px;
+}
+
+.approval-version {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.approval-list__empty {
+    padding-block: var(--space-10);
+}
+
+/* ---------- 3. Details (no card: sits on the page background) ---------- */
+.approval-detail {
+    min-width: 0;
+}
+
+.approval-detail__placeholder {
+    display: grid;
+    min-height: 360px;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.approval-detail__placeholder p {
+    max-width: 30ch;
+    margin: 0;
+}
+
+.approval-detail__placeholder-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--accent);
+}
+
+.approval-detail__placeholder-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.approval-view {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 880px;
+}
+
+.approval-view__back {
+    display: none;
+    justify-self: start;
+    margin-left: calc(var(--space-3) * -1);
+}
+
+.approval-view__header {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.approval-view__context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.approval-view__header h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.approval-view__header h2:focus {
+    outline: none;
+}
+
+.approval-view__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-1);
+}
+
+.approval-view__submitted {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* Preview: the uploaded image as-is, no frame. Omitted when there is no preview. */
+.approval-preview {
+    display: block;
+    justify-self: start;
+    max-width: 100%;
+}
+
+.approval-preview img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Section titles inside the details */
+.approval-section-title {
+    margin: 0 0 var(--space-3);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+
+.approval-notes p {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+/* Decision: its own card, since the details have no background */
+.approval-decision {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.approval-decision .approval-section-title {
+    margin: 0;
+}
+
+/* Textarea keeps the shared .field input style; only size changes here */
+.approval-decision .field textarea {
+    min-height: 112px;
+    padding: var(--space-3);
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.approval-decision .field textarea::placeholder {
+    color: var(--subtle);
+}
+
+.approval-required {
+    margin-left: var(--space-2);
+    color: var(--danger);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.approval-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.approval-upload {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: border-color var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out);
+}
+
+.approval-upload:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.approval-upload:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.approval-upload__icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--accent);
+}
+
+.approval-upload__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.approval-upload__copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.approval-upload__copy strong {
+    color: var(--text);
+    font-size: var(--text-base);
+}
+
+.approval-upload__copy span {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* The native input stays in the label (keyboard + screen readers) but is invisible */
+.approval-upload__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.approval-decision__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding-top: var(--space-1);
+}
+
+.approval-decision__actions .btn {
+    min-height: 44px;
+    padding: 0 var(--space-5);
+}
+
+/* Status callouts (changes requested / approved / preview banner) */
+.approval-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+}
+
+.approval-callout svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.approval-callout p {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: 1.5;
+}
+
+.approval-callout a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.approval-callout--info {
+    background: var(--info-soft);
+    color: var(--info);
+}
+
+.approval-callout--success {
+    background: var(--accent-soft);
+    color: var(--accent-on-soft);
+}
+
+.approval-preview-banner {
+    align-items: center;
+}
+
+/* History timeline */
+.approval-history {
+    position: relative;
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.approval-history::before {
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 15px;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: var(--border);
+    content: "";
+}
+
+.approval-history__entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--space-3);
+}
+
+.approval-history__icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.approval-history__icon svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.2;
+}
+
+.approval-history__entry--sky .approval-history__icon { background: var(--sky-soft); color: var(--sky-text); }
+.approval-history__entry--info .approval-history__icon { background: var(--info-soft); color: var(--info); }
+.approval-history__entry--success .approval-history__icon { background: var(--accent-soft); color: var(--accent-on-soft); }
+
+.approval-history__body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 5px;
+}
+
+.approval-history__title {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-base);
+    font-weight: 600;
+}
+
+.approval-history__meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.approval-history__note {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--info);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+.approval-history__empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.approval-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    max-width: 100%;
+    margin-top: var(--space-2);
+    padding: 6px var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+}
+
+a.approval-attachment:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.approval-attachment svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+}
+
+.approval-attachment span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.approvals-empty {
+    padding: var(--space-4);
+}
+
+/* ---------- Responsive ---------- */
+
+/* Smaller desktops: narrower list */
+@media (max-width: 1279px) {
+    .approval-layout {
+        grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+        gap: var(--space-5);
+    }
+}
+
+/* Tablets: search moves to its own full-width row */
+@media (max-width: 1100px) {
+    .approval-toolbar__tools {
+        flex-basis: 100%;
+    }
+
+    .approval-search {
+        max-width: none;
+    }
+}
+
+/* Tablets and below: list and details become two screens */
+@media (max-width: 1023px) {
+    .approval-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .approval-list {
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .approval-list__header {
+        position: static;
+    }
+
+    .approval-detail {
+        display: none;
+    }
+
+    .approval-layout.is-detail-open .approval-list {
+        display: none;
+    }
+
+    .approval-layout.is-detail-open .approval-detail {
+        display: block;
+    }
+
+    .approval-view__back {
+        display: inline-flex;
+    }
+
+    .approval-item__chevron {
+        display: block;
+    }
+
+    .approval-item[aria-current="true"] {
+        background: transparent;
+    }
+}
+
+/* Large phones / small tablets: toolbar stacks full width (matches My Projects) */
+@media (max-width: 760px) {
+    .approval-toolbar {
+        align-items: stretch;
+    }
+
+    .approval-toolbar__filters {
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .approval-toolbar__divider {
+        display: none;
+    }
+
+    .approval-picker {
+        width: 100%;
+    }
+
+    .approval-picker__button {
+        max-width: none;
+        height: 40px;
+    }
+
+    .approval-picker__list {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* The status tabs don't fit a phone: swap them for the Status dropdown */
+    .approval-views {
+        display: none;
+    }
+
+    .approval-picker--status {
+        display: block;
+    }
+
+    .approval-search input {
+        height: 40px;
+    }
+}
+
+/* Phones */
+@media (max-width: 650px) {
+    .approvals-main,
+    .approvals-app {
+        gap: var(--space-4);
+    }
+
+    .approval-list__header {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .approval-item {
+        padding: var(--space-3) var(--space-2);
+    }
+
+    .approval-view {
+        gap: var(--space-5);
+    }
+
+    .approval-view__header h2 {
+        font-size: var(--text-lg);
+    }
+
+    .approval-decision {
+        padding: var(--space-4);
+    }
+
+    .approval-decision__actions {
+        flex-direction: column-reverse;
+    }
+
+    .approval-decision__actions .btn {
+        width: 100%;
+    }
+}
+
+/* Small phones */
+@media (max-width: 400px) {
+    .approval-item__meta .badge {
+        font-size: var(--text-xs);
+    }
+
+    .approval-upload {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .approval-view-btn,
+    .approval-item,
+    .approval-upload,
+    .approval-picker__button,
+    .approval-picker__chevron,
+    .approval-search input {
+        transition: none;
+    }
+}

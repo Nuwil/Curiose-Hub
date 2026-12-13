@@ -1297,10 +1297,26 @@ body {
     text-align: center;
 }
 
+/* Mascot art (portrait figures and the wide group) is sized by height so every
+   empty state reads at the same scale; width follows the image's own ratio. */
 .empty-panel img {
-    width: 96px;
-    height: auto;
+    width: auto;
+    max-width: min(100%, 240px);
+    height: 120px;
     margin-bottom: var(--space-2);
+    object-fit: contain;
+}
+
+@media (max-width: 650px) {
+    .empty-panel img {
+        height: 104px;
+    }
+}
+
+@media (max-width: 400px) {
+    .empty-panel img {
+        height: 92px;
+    }
 }
 
 .empty-panel h3 {
@@ -1319,16 +1335,6 @@ body {
 
 .empty-panel .btn {
     margin-top: var(--space-3);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .empty-panel img {
-        animation: mascot-float 4s ease-in-out infinite;
-    }
-}
-
-@keyframes mascot-float {
-    50% { transform: translateY(-4px); }
 }
 
 /* Page header: same anatomy on every page (title, one line of context, one primary action) */
@@ -1455,8 +1461,10 @@ body {
 }
 
 .planned__art {
-    width: 120px;
-    height: auto;
+    width: auto;
+    max-width: min(100%, 240px);
+    height: 150px;
+    object-fit: contain;
 }
 
 .planned__copy {
@@ -1505,12 +1513,6 @@ body {
     transform: rotate(-45deg);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .planned__art {
-        animation: mascot-float 5s ease-in-out infinite;
-    }
-}
-
 @media (max-width: 640px) {
     .planned {
         grid-template-columns: minmax(0, 1fr);
@@ -1519,7 +1521,7 @@ body {
     }
 
     .planned__art {
-        width: 88px;
+        height: 112px;
     }
 }
 
@@ -2683,9 +2685,9 @@ fieldset.settings-card__row {
     width: 100%;
     height: 44px;
     padding: 0 14px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--text);
     border-radius: 10px;
-    background: var(--bg);
+    background-color: var(--surface);
     color: var(--text);
     font-size: .92rem;
     transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
@@ -2695,7 +2697,12 @@ fieldset.settings-card__row {
     color: var(--muted);
 }
 
-.settings-input:focus {
+/* A bright outline would glare in dark mode; muted still reads clearly */
+:root[data-theme="dark"] .settings-input {
+    border-color: var(--muted);
+}
+
+:root .settings-input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
     outline: none;

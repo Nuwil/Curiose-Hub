@@ -258,7 +258,7 @@
     if (!events.length) {
       agendaBody.innerHTML = `
         <div class="empty-panel empty-panel--compact">
-          <img src="../../assets/mascot-lavender-sm.png" alt="" width="96" height="88" loading="lazy">
+          <img src="../../assets/pink-clipboard.png" alt="" width="656" height="852" loading="lazy">
           <h3>Nothing scheduled</h3>
           <p>Your day is open. Add a meeting, review or deadline.</p>
           <button class="btn btn--secondary btn--sm" type="button" data-create>Add Event</button>

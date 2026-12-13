@@ -282,25 +282,9 @@ img {
     object-fit: contain;
     object-position: left center;
 
-    animation: mascot-float 4s ease-in-out infinite;
 }
 
 
-/* Gentle mascot animation */
-
-@keyframes mascot-float {
-    0% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-9px);
-    }
-
-    100% {
-        transform: translateY(0);
-    }
-}
 
 
 /* =========================================
@@ -938,7 +922,6 @@ img {
     border: none;
     background: transparent;
     cursor: pointer;
-    animation: mascot-chat-float 3s ease-in-out infinite;
 }
 
 .support-chat-launcher img {
@@ -952,17 +935,6 @@ img {
     transform: scale(1.1);
 }
 
-@keyframes mascot-chat-float {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-8px);
-    }
-}
 
 /* CHAT WINDOW */
 
