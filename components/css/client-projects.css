@@ -2040,6 +2040,18 @@ a.cp-file__name:hover {
     gap: 2px;
 }
 
+.cp-team__name {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cp-team__name:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .cp-shortcuts a {
     display: flex;
     align-items: center;

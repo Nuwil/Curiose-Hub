@@ -448,7 +448,7 @@
             (member) => `
             <li class="dash-member">
               <span class="dash-member__avatar" aria-hidden="true">${esc(initials(member.name))}</span>
-              <span class="dash-member__name">${esc(member.name)}</span>
+              <a class="dash-member__name hub-member__link" href="team.html?person=${encodeURIComponent(normalize(member.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}">${esc(member.name)}</a>
               ${member.role ? `<span class="dash-member__role">${esc(member.role)}</span>` : ""}
             </li>`,
           )

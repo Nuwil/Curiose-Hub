@@ -102,7 +102,7 @@
         <h1>Messages ${preview_ ? ProjectUI.previewBadge() : ""}</h1>
         <p>Chat with the team on each project, or ask our support team for help with your account.</p>
       </div>
-      <button type="button" class="btn btn--primary" data-new-support>${I.plus} Start a support request</button>
+      <button type="button" class="btn btn--primary" data-new-support data-deeplink-new>${I.plus} Start a support request</button>
     </header>
 
     <section class="msg-shell card" data-pane="list" aria-label="Conversations and messages">
@@ -725,6 +725,8 @@
   setInterval(renderList, 60_000);
 
   // ---------- Start ----------
+  // support.html#new opens "Start a support request" (linked from My Team). Read it before syncUrl drops the hash.
+  const wantsNew = location.hash === "#new";
   const params = new URLSearchParams(location.search);
   const wantedProject = params.get("project");
   const wantedThread = params.get("thread");
@@ -743,4 +745,5 @@
     if (!isMobile() && threads.length) open(threads[0].id, { user: false });
     else renderThread();
   }
+  if (wantsNew) openDialog();
 })();

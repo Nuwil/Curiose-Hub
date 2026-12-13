@@ -41,8 +41,8 @@
       startDate: d(-48),
       endDate: d(26),
       updatedAt: at(-1, 16, 20),
-      lead: TEAM.mara,
-      team: [TEAM.theo, TEAM.iris, TEAM.jonah],
+      lead: { ...TEAM.mara, responsibility: "Your main contact: scope, timeline and weekly updates" },
+      team: [{ ...TEAM.theo, responsibility: "Visual design and page templates" }, { ...TEAM.iris, responsibility: "Front-end build and CMS setup" }, { ...TEAM.jonah, responsibility: "Animations, QA and accessibility" }],
       plan: {
         sections: [
           { id: "m1", name: "Discovery & sitemap", tasks: [
@@ -117,8 +117,8 @@
       startDate: d(-21),
       endDate: d(6),
       updatedAt: at(0, 9, 5),
-      lead: TEAM.jonah,
-      team: [TEAM.theo, TEAM.iris],
+      lead: { ...TEAM.jonah, responsibility: "Your main contact: launch plan, analytics and reviews" },
+      team: [{ ...TEAM.theo, responsibility: "Page and form design" }, { ...TEAM.iris, responsibility: "Build and mailing-list integration" }],
       plan: {
         sections: [
           { id: "m1", name: "Design", tasks: [
@@ -168,8 +168,8 @@
       startDate: d(-120),
       endDate: d(-58),
       updatedAt: at(-58, 15),
-      lead: TEAM.priya,
-      team: [TEAM.theo],
+      lead: { ...TEAM.priya, responsibility: "Logo, identity system and brand guidelines" },
+      team: [{ ...TEAM.theo, responsibility: "Colour and typography exploration" }],
       plan: {
         sections: [
           { id: "m1", name: "Concepts", tasks: [task("Three logo concepts", "Done", -120, -100, "Priya Nair")] },
@@ -205,8 +205,8 @@
       startDate: d(-9),
       endDate: d(110),
       updatedAt: at(-2, 13),
-      lead: TEAM.mara,
-      team: [TEAM.jonah],
+      lead: { ...TEAM.mara, responsibility: "Your main contact: discovery workshops and proposal" },
+      team: [{ ...TEAM.jonah, responsibility: "Technical feasibility and prototypes" }],
       plan: {
         sections: [
           { id: "m1", name: "Discovery", tasks: [
@@ -236,8 +236,8 @@
       startDate: d(-70),
       endDate: d(-4),
       updatedAt: at(-12, 11),
-      lead: TEAM.iris,
-      team: [TEAM.theo],
+      lead: { ...TEAM.iris, responsibility: "Your main contact: store setup and payments" },
+      team: [{ ...TEAM.theo, responsibility: "Product page design" }],
       plan: {
         sections: [
           { id: "m1", name: "Store setup", tasks: [task("Payment provider", "Done", -70, -60, "Iris Tan"), task("Catalogue import", "Done", -60, -45, "Iris Tan")] },
@@ -254,6 +254,36 @@
       ],
       activity: [{ at: at(-12, 11), kind: "status", actor: "Iris Tan", text: "put the project on hold" }],
     },
+  ];
+
+  // Team profiles for My Team (§4.1): bio, skills, contact permissions and working hours.
+  // `contact`: actions the client is allowed to use for this person.
+  window.CURIOSE_MOCK_PEOPLE = [
+    { name: "Mara Santos", role: "Project Lead", pronouns: "she/her", timezone: "Asia/Manila", hours: [9, 18],
+      bio: "Mara keeps projects calm and on schedule. She's run digital projects for twelve years and is your go-to person for scope, timelines and anything that feels unclear.",
+      skills: ["Project planning", "Discovery workshops", "Content strategy", "Client communication"],
+      email: "mara@curiosecreative.com", contact: ["chat", "meeting", "email"] },
+    { name: "Theo Reyes", role: "UI/UX Designer", pronouns: "he/him", timezone: "Asia/Manila", hours: [10, 19],
+      bio: "Theo designs the screens you review in Approval Station. He loves turning messy content into clear, friendly layouts and always designs mobile-first.",
+      skills: ["UI design", "UX research", "Figma", "Design systems", "Prototyping"],
+      contact: ["chat", "meeting"] },
+    { name: "Iris Tan", role: "Web Developer", pronouns: "she/her", timezone: "Asia/Manila", hours: [9, 18],
+      bio: "Iris builds what Theo designs. She focuses on fast, accessible websites and sets up the tools your team will use to update content.",
+      skills: ["Front-end development", "CMS setup", "E-commerce", "Performance", "Accessibility"],
+      contact: ["chat", "meeting"] },
+    { name: "Jonah Cruz", role: "Creative Technologist", pronouns: "he/him", timezone: "Asia/Singapore", hours: [10, 19],
+      bio: "Jonah sits between design and code: motion, interactive details, analytics and launch checks. He also runs quality and accessibility reviews before anything goes live.",
+      skills: ["Motion design", "Analytics", "QA & testing", "Prototyping", "Accessibility audits"],
+      email: "jonah@curiosecreative.com", contact: ["chat", "meeting", "email"] },
+    { name: "Priya Nair", role: "Brand Designer", pronouns: "she/her", timezone: "Asia/Kolkata", hours: [10, 19],
+      bio: "Priya shapes how your brand looks and feels, from logos and colour to the guidelines that keep everything consistent.",
+      skills: ["Brand identity", "Logo design", "Typography", "Brand guidelines"],
+      contact: ["chat"],
+      away: { from: d(-1), until: d(4), note: "On leave. Mara can help with anything brand-related while Priya is away." } },
+    { name: "Ana Lim", role: "Client Support", pronouns: "she/her", timezone: "Asia/Manila", hours: [8, 20], support: true,
+      bio: "Ana helps with your account, the portal, invoices and anything that isn't about a specific project.",
+      skills: ["Account help", "Billing questions", "Portal access"],
+      contact: ["support"] },
   ];
 
   window.CURIOSE_MOCK_APPROVALS = [

@@ -335,7 +335,11 @@
         <dl class="cp-props">
           <div class="cp-prop"><dt>${ICON.layers}Project</dt><dd><a class="cp-link" href="my-project.html?id=${encodeURIComponent(file.projectId)}#files">${esc(file.projectName)}</a></dd></div>
           <div class="cp-prop"><dt>${ICON.files}Folder</dt><dd>${esc(file.folder)}</dd></div>
-          <div class="cp-prop"><dt>${ICON.user}Shared by</dt><dd>${esc(isMine(file) ? "You" : file.uploadedBy)}</dd></div>
+          <div class="cp-prop"><dt>${ICON.user}Shared by</dt><dd>${
+            !isMine(file) && projectById(file.projectId)?.team.some((m) => m.name === file.uploadedBy)
+              ? `<a class="cp-link" href="${ProjectUI.personUrl(file.uploadedBy, file.projectId)}">${esc(file.uploadedBy)}</a>`
+              : esc(isMine(file) ? "You" : file.uploadedBy)
+          }</dd></div>
           <div class="cp-prop"><dt>${ICON.calendar}Updated</dt><dd>${file.updated ? esc(ProjectUI.longDate(file.updated)) : "—"}</dd></div>
           <div class="cp-prop"><dt>${ICON.file}Size</dt><dd>${esc(file.size || "—")}</dd></div>
         </dl>

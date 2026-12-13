@@ -143,12 +143,16 @@ const ProjectUI = (() => {
     toastTimer = setTimeout(() => el.classList.remove("is-visible"), 3200);
   }
 
+  // Link to a person's profile on My Team (slug matches ClientTeam.slug).
+  const personUrl = (name, projectId) =>
+    `team.html?person=${String(name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}${projectId ? `&project=${encodeURIComponent(projectId)}` : ""}`;
+
   const previewBadge = () =>
     `<span class="cp-preview" title="These projects are sample data for previewing the page. Real projects appear once the backend is connected.">Preview data</span>`;
 
   return {
     esc, ICON, fmt, shortDate, longDate, relativeDay, relativeTime, daysFromToday, due,
-    initials, avatar, avatarStack, thumb, statusBadge, healthPill, ring, bar, toast, previewBadge,
+    initials, avatar, avatarStack, thumb, statusBadge, healthPill, ring, bar, toast, previewBadge, personUrl,
   };
 })();
 

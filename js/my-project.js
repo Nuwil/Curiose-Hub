@@ -454,8 +454,9 @@
         <h2 class="cp-side-card__title" id="team-title">Your team</h2>
         ${project.team.length
           ? `<ul class="cp-team" role="list">${project.team
-              .map((m) => `<li>${ProjectUI.avatar(m)}<span><strong>${esc(m.name)}</strong>${m.role ? `<span class="cp-muted">${esc(m.role)}${project.lead && m.name === project.lead.name ? " · Lead" : ""}</span>` : ""}</span></li>`)
-              .join("")}</ul>`
+              .map((m) => `<li>${ProjectUI.avatar(m)}<span><a class="cp-team__name" href="${ProjectUI.personUrl(m.name, project.id)}">${esc(m.name)}</a>${m.role ? `<span class="cp-muted">${esc(m.role)}${project.lead && m.name === project.lead.name ? " · Lead" : ""}</span>` : ""}</span></li>`)
+              .join("")}</ul>
+            <a class="cp-link" href="team.html?project=${encodeURIComponent(project.id)}">Meet the team ${ICON.arrowRight}</a>`
           : `<p class="cp-muted">Your team will appear here once they're assigned.</p>`}
       </section>
 
