@@ -67,10 +67,10 @@
 .client-profile__page {
     display: grid;
     width: 100%;
-    max-width: 1120px;
+    max-width: none;
     gap: .9rem;
     margin: 0;
-    padding-left: 1.3rem;
+    padding-left: 0;
 }
 
 .client-profile__back {
@@ -1584,10 +1584,6 @@ body {
 }
 
 /* Settings keeps its original 20px gap below the topbar */
-.layout > main.settings {
-    margin-top: 1.25rem;
-}
-
 .layout > app-topbar {
     position: sticky;
     z-index: 20;
@@ -1598,10 +1594,11 @@ body {
 .layout > main {
     grid-area: content;
     min-width: 0;
+    /* padding: var(--space-6) clamp(16px, 3vw, 40px) var(--space-10); */
 }
 
 /* One gutter for every page so content edges line up across the app */
-.layout > main:not(.settings) {
+.layout > main {
     width: 100%;
     max-width: calc(var(--content-max) + 2 * clamp(16px, 3vw, 40px));
     margin: 0;
@@ -1804,6 +1801,15 @@ app-topbar {
 
 .sidebar__help .btn {
     grid-column: 1 / -1;
+}
+
+.sidebar__mascots {
+    display: block;
+    width: calc(100% + 2 * var(--space-3));
+    height: auto;
+    flex: 0 0 auto;
+    margin: auto calc(-1 * var(--space-3)) calc(-1 * var(--space-4));
+    object-fit: contain;
 }
 
 @media (max-height: 700px) {
@@ -2037,7 +2043,7 @@ app-topbar {
         border-left: 0;
     }
 
-    .layout > main:not(.settings) {
+    .layout > main {
         padding: var(--space-5) var(--space-4) var(--space-8);
     }
 }
@@ -2416,8 +2422,6 @@ h2 {
 .settings {
     display: grid;
     gap: 1.5rem;
-    width: 70%;
-    margin-left: 1rem;
 }
 
 
@@ -2901,7 +2905,7 @@ fieldset.settings-card__row {
 
 /* Beats `.layout>main { padding: 0 }` */
 .layout>main.settings {
-    padding: 28px 32px 32px;
+    padding: var(--space-6) clamp(16px, 3vw, 40px) var(--space-10);
 }
 
 .settings h1,
@@ -2913,9 +2917,9 @@ fieldset.settings-card__row {
 /* Laptops and smaller desktops: use the full content width */
 @media (max-width: 1280px) {
     .settings {
-        width: auto;
-        max-width: 1120px;
-        margin: 0 1rem;
+        width: 100%;
+        max-width: none;
+        margin: 0;
     }
 }
 
@@ -2943,8 +2947,8 @@ fieldset.settings-card__row {
 /* Tablets: the sidebar moves above the content */
 @media (max-width: 768px) {
     .layout>main.settings {
-        margin: 0 .75rem 1rem;
-        padding: 20px 20px 24px;
+        margin: 0;
+        padding: var(--space-5) var(--space-4) var(--space-8);
     }
 
     .settings .settings-card {
@@ -2955,8 +2959,8 @@ fieldset.settings-card__row {
 /* Phones */
 @media (max-width: 650px) {
     .layout>main.settings {
-        margin: 0 0 1rem;
-        padding: 16px 14px 20px;
+        margin: 0;
+        padding: var(--space-5) var(--space-4) var(--space-8);
         border-radius: 14px;
     }
 
@@ -3084,8 +3088,8 @@ fieldset.settings-card__row {
     background: var(--surface);
     display: grid;
     gap: 1.5rem;
-    width: 70%;
-    margin-left: 1rem;
+    width: 100%;
+    margin: 0;
 }
 
 .user-management__config {
@@ -3541,8 +3545,8 @@ justify-self: end;
 }
 
 .tickets-page {
-    width: min(1120px, calc(100% - 1.5rem));
-    margin-left: 1.25rem;
+    width: 100%;
+    margin: 0;
 }
 
 .tickets-heading {
@@ -5415,14 +5419,14 @@ justify-self: end;
 .user-management__container {
     box-sizing: border-box;
     display: grid;
-    width: 70%;
+    width: 100%;
     gap: 1.5rem;
-    margin-left: 1rem;
-    padding: 24px 28px 32px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    box-shadow: 0 8px 30px rgb(25 35 45 / 5%);
-    background: var(--surface);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
     align-content: start;
 }
 
@@ -5640,8 +5644,8 @@ justify-self: end;
 }
 
 .announcements {
-  width: 90%;
-  margin-left: 1.3rem;
+  width: 100%;
+  margin: 0;
 }
 
 .announcements-toolbar {

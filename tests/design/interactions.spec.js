@@ -37,6 +37,11 @@ test.describe("navigation drawer", () => {
     await expect(drawer).toHaveJSProperty("inert", false);
     await expect(drawer).toBeInViewport();
     await expect(page.locator(".sidebar__link.is-active")).toBeFocused();
+    const mascot = page.locator(".sidebar__mascots");
+    await expect(mascot).toBeVisible();
+    const mascotBottom = await mascot.evaluate((image) => image.getBoundingClientRect().bottom);
+    const drawerBottom = await drawer.evaluate((nav) => nav.getBoundingClientRect().bottom);
+    expect(Math.abs(drawerBottom - mascotBottom)).toBeLessThanOrEqual(1);
     await page.keyboard.press("Escape");
     await expect(page.locator("html")).not.toHaveClass(/nav-open/);
     await expect(toggle).toBeFocused();
@@ -155,6 +160,33 @@ test.describe("workflow: navigation", () => {
     await page.goto("/components/pages/reports.html");
     await expect(page).toHaveURL(/dashboard\.html$/);
     await expect(page.locator('.sidebar__link[href="reports.html"]')).toHaveCount(0);
+  });
+
+  test("admin pages share the dashboard content gutter", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "layout gutters are viewport independent");
+    await signInAs(page, ADMIN);
+    await page.goto("/components/pages/dashboard.html");
+    const dashboardGutter = await page.locator("main").evaluate((main) => {
+      const style = getComputedStyle(main);
+      return { left: style.paddingLeft, right: style.paddingRight, top: style.paddingTop };
+    });
+
+    for (const pageName of [
+      "clients.html",
+      "client-profile.html",
+      "ticket.html",
+      "announcements.html",
+      "user-management.html",
+      "user-profile.html",
+      "settings.html",
+    ]) {
+      await page.goto(`/components/pages/${pageName}`);
+      const gutter = await page.locator("main").evaluate((main) => {
+        const style = getComputedStyle(main);
+        return { left: style.paddingLeft, right: style.paddingRight, top: style.paddingTop };
+      });
+      expect(gutter, pageName).toEqual(dashboardGutter);
+    }
   });
 });
 

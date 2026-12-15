@@ -165,6 +165,7 @@ class AppSidebar extends HTMLElement {
                     <p><strong>Need help?</strong> Chat with our team anytime.</p>
                     <a class="btn btn--primary btn--sm" href="support.html">Start a chat</a>
                 </aside>` : ""}
+                <img class="sidebar__mascots" src="../../assets/mascots-trio.png" alt="" width="1536" height="1024">
             </nav>
         `;
 
